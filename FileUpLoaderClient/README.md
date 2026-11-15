@@ -51,6 +51,12 @@ zone.js@0.14.3
 
 *** Additional descripion about the project is on the 'about' page in the related client project. ***
 
+## Copyright and usage
+
+Copyright (c) 2024 LoginMatthew. All rights reserved.
+
+This repository is published for portfolio and viewing purposes. No license is granted to copy, modify, distribute, or otherwise reuse the project. Public GitHub repositories may still be viewed and forked through GitHub as allowed by GitHub's Terms of Service. Third-party components remain subject to their respective licenses.
+
 ## Development server
 
 Run `ng serve` for a dev server and rewrite the "app.module.ts" address(127.0.0.1) and port(4200). Navigate to `http://localhost:4200/` or `http://127.0.0.1:4200/`.
