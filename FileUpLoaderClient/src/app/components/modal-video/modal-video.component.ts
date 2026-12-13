@@ -1,44 +1,51 @@
-import { Component, Input } from '@angular/core';
-import { ModalDismissReasons, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, Input, OnDestroy, TemplateRef } from '@angular/core';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription, take } from 'rxjs';
+import { FileService } from 'src/app/services/file.service';
 
 @Component({
   selector: 'app-modal-video',
+  standalone: false,
   templateUrl: './modal-video.component.html',
   styleUrls: ['./modal-video.component.css']
 })
-export class ModalVideoComponent  {
-  @Input()  videoSrcURL: string ="";
-  @Input()  videoType: string ="";
-  @Input()  NameOfVideo: string ="";  
-  closeResult: string ='';
+export class ModalVideoComponent implements OnDestroy {
+  @Input() fileId = '';
+  @Input() videoType = '';
+  @Input() nameOfVideo = '';
+  videoSrcURL = '';
+  previewError = false;
+  private preview?: Subscription;
+  private modal?: NgbModalRef;
 
-  constructor(private modalService: NgbModal) { }    
-  
-  open(content : any)
-  {
-    this.modalService.open(content, {ariaLabelledBy: 'modal-basic-title'}).result.then((result) => 
-    {
-      this.closeResult = `Closed with: ${result}`;
-    },
-    (reason) => 
-    {
-      this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
+  constructor(private modalService: NgbModal, private files: FileService) {}
+
+  open(content: TemplateRef<unknown>): void {
+    if (this.modal)
+      return;
+
+    this.previewError = false;
+    this.modal = this.modalService.open(content, { ariaLabelledBy: 'media-title' });
+    this.modal.hidden.pipe(take(1)).subscribe(() => {
+      this.modal = undefined;
+      this.clearPreview();
+    });
+    this.preview = this.files.getContent(this.fileId, true).subscribe({
+      next: media => this.videoSrcURL = URL.createObjectURL(media),
+      error: () => this.previewError = true
     });
   }
 
-  private getDismissReason(reason: any): string 
-  {
-    if (reason === ModalDismissReasons.ESC)
-    {
-      return 'by pressing ESC';
-    }
-    else if (reason === ModalDismissReasons.BACKDROP_CLICK)
-    {
-      return 'by clicking on a backdrop';
-    }
-    else
-    {
-      return  `with: ${reason}`;
-    }
+  ngOnDestroy(): void {
+    this.modal?.close();
+    this.clearPreview();
+  }
+
+  private clearPreview(): void {
+    this.preview?.unsubscribe();
+    if (this.videoSrcURL)
+      URL.revokeObjectURL(this.videoSrcURL);
+
+    this.videoSrcURL = '';
   }
 }

@@ -1,8 +1,7 @@
-export interface AuthenticatedResponse{
-  id: number;
+export interface AuthenticatedResponse {
   token: string;
-  refreshToken: string;
-  errorMessage: string;
-  role: string;  
-  expireTimeInMinutes: number;
+  expiresAt: string;
+  id: number;
+  userName: string;
+  role: 'Guest' | 'User' | 'Administrator';
 }

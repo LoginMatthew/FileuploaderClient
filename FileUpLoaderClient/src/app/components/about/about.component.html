@@ -38,10 +38,10 @@
                             <h2>Development information</h2>
                         </header>
                         <p style="text-align: justify;">               
-                            The "data objects" are encrypted and transfered between the server and client. Files are not ecrypted.
+                            The client and server exchange JSON over HTTPS outside local development. Files are protected by server-side access rules.
                             Password are stored with ecryption.
-                            Token is used to avoid unauthrize access so only logged in user is able to requerst data from the server.
-                            The refresh token is used not to give a long period of Token.
+                            A signed access token identifies the account. The server checks account roles and file ownership.
+                            An HttpOnly session cookie renews short-lived access tokens.
                             Automatic logout is done after a given period of time or inactivity.
                         </p>
                         <p>
@@ -78,4 +78,3 @@
       </mat-card>
     </section>
 </section>
-  

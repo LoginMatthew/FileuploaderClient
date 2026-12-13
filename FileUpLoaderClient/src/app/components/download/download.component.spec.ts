@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DownloadComponent } from './download.component';
@@ -8,7 +9,7 @@ describe('DownloadComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [DownloadComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(DownloadComponent);
     component = fixture.componentInstance;

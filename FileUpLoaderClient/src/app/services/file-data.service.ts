@@ -1,34 +1,24 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { GlobalComponent } from '../global-component';
+import { DataFile } from '../interfaces/datafile.model';
+import { PageRequest, PageResult } from '../interfaces/PaginationData';
 
-@Injectable()
+@Injectable({ providedIn: 'root' })
 export class FileDataService {
-  private baseURL: string = `${GlobalComponent.appURL}api/DBDataFile/`;
-  private header! : HttpHeaders;
+  private readonly url = '/api/File';
 
-  constructor(private http: HttpClient)
-  { 
-    this.header =new HttpHeaders().append( "Content-Type", "application/json").append('Authorization', `Bearer ${localStorage.getItem("auth_token")}`);
-  }  
+  constructor(private http: HttpClient) {}
 
-  public createDataFile(dataFile : string) 
-  {
-    return this.http.post(`${this.baseURL}CreateDataFile`,  JSON.stringify(dataFile),  {headers : this.header});
-  }
-  
-  public deteleDataFile(deleteId : string)
-  {
-    return this.http.request('delete',`${this.baseURL}Delete`, { body: JSON.stringify(deleteId), headers: this.header} );
+  getDataFile(page: PageRequest) {
+    return this.http.get<PageResult<DataFile>>(this.url, { params: { ...page } });
   }
 
-  public editDataFile(modifieddataFile :string)
-  {
-    return this.http.post(`${this.baseURL}Update`, JSON.stringify(modifieddataFile),  {headers : this.header});
+  editDataFile(file: DataFile) {
+    const { name, description, isPrivate } = file;
+    return this.http.put<void>(this.url + '/' + encodeURIComponent(file.id), { name, description, isPrivate });
   }
 
-  public getDataFile(paginationDatRequest : string)
-  {
-    return this.http.request('post',`${this.baseURL}GetDataFilesPerPages`, { body: JSON.stringify(paginationDatRequest), headers: this.header} );
+  deleteDataFile(id: string) {
+    return this.http.delete<void>(this.url + '/' + encodeURIComponent(id));
   }
 }

@@ -1,5 +1,5 @@
 
-<section class="container-fluid  my-auto">>
+<section class="container-fluid  my-auto">
     <section class="row my-1">
       <section class="col">
             <section class="dropdown float-start">
@@ -14,8 +14,8 @@
               </section>
             </section>
             <section class="float-start">
-              <button class="btn btn-secondary float-start" *ngIf="!isDescendingOrder" (click)="filterFilesDescendingOrder()" data-bs-toggle="tooltip" data-bs-placement="top" title="Descending order"><i class="bi bi-sort-down"></i></button>
-              <button class="btn btn-secondary float-start" *ngIf="isDescendingOrder" (click)="filterFilesAscendingOrder()" data-bs-toggle="tooltip" data-bs-placement="top" title="Increase order"><i class="bi bi-sort-up-alt"></i></button>
+              <button class="btn btn-secondary float-start" *ngIf="!isDescendingOrder" (click)="setSort(true)" data-bs-toggle="tooltip" data-bs-placement="top" title="Descending order"><i class="bi bi-sort-down"></i></button>
+              <button class="btn btn-secondary float-start" *ngIf="isDescendingOrder" (click)="setSort(false)" data-bs-toggle="tooltip" data-bs-placement="top" title="Increase order"><i class="bi bi-sort-up-alt"></i></button>
             </section>
       </section>      
       <section class="col float-right" >
@@ -55,12 +55,12 @@
             <section class="dropdown-menu" aria-labelledby="dropDownFilterMenu">
               <section class="dropdown-item">
                 <section class="row">
-                  <button [style.cursor]="deleteStyle(user)" [disabled]="!isAdmin" type="button" id="delete" class="btn btn-danger" (click)="DeleteClick(user)">
+                  <button [disabled]="!canDelete(user)" type="button" id="delete" class="btn btn-danger" (click)="deleteUser(user)">
                     <i class="bi bi-trash"> Delete</i>
                   </button>
                 </section>                                  
               </section>  
-              <app-modal-edit-user (click)="EditClick(user)" class="dropdown-item" [inputUser]="user" (isUserModifed)="UpdateAfterModificaiton($event)"></app-modal-edit-user>
+              <app-modal-edit-user class="dropdown-item" [inputUser]="user" (isUserModified)="updateAfterModification($event)"></app-modal-edit-user>
             </section>
         </td>
       </ng-container>  
@@ -71,5 +71,4 @@
     <mat-paginator style="margin-bottom: 2.5rem;" class="fixed-bottom" [length]="totalCount" [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="[10, 15, 30, 60]" (page)="handlePageEvent($event)">
     </mat-paginator>
     </section>
-  </section>  
-  
+  </section>

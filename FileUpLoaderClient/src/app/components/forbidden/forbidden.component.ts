@@ -1,29 +1,16 @@
 import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AuthenticationService } from 'src/app/services/authentication.service';
 
 @Component({
   selector: 'app-forbidden',
+  standalone: false,
   templateUrl: './forbidden.component.html',
   styleUrls: ['./forbidden.component.css']
 })
 export class ForbiddenComponent {
+  constructor(private auth: AuthenticationService) {}
 
-  private returnUrl: string ="";
-
-  constructor( private router: Router, private route: ActivatedRoute) { }
-  
-  ngOnInit(): void {
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
-  }
-  
-  public navigateToLogin = () => {
-    this.logOut();
-    this.router.navigate(['/login'], { queryParams: { returnUrl: this.returnUrl }});
-  }
-
-  logOut = () => {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("refreshToken");
-    this.router.navigate(['home']);
+  navigateToLogin(): void {
+    void this.auth.logout();
   }
 }

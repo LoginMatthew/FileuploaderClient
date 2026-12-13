@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FileDataCreaterComponent } from './file-data-creater.component';
@@ -8,7 +9,7 @@ describe('FileDataCreaterComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [FileDataCreaterComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(FileDataCreaterComponent);
     component = fixture.componentInstance;

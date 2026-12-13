@@ -1,7 +1,9 @@
+import { AuthenticatedResponse } from './AuthenticatedResponse.model';
+
+export type AccountRole = AuthenticatedResponse['role'];
+
 export interface UserModel {
-    userName: string;
-    roles: string;
-    id: number;
-    updateDoneByUserID: number;
-    newPassword: string
-  }
+  userName: string;
+  roles: AccountRole;
+  id: number;
+}

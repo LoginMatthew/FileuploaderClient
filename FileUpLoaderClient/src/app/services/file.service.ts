@@ -1,55 +1,53 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { GlobalComponent } from '../global-component';
-import * as FileSaver from 'file-saver';
-import { NotificaitonService } from './notificaiton.service';
+import { DataFile } from '../interfaces/datafile.model';
 
-@Injectable()
+export const uploadLimits = {
+  fileBytes: 25 * 1024 * 1024,
+  batchBytes: 100 * 1024 * 1024,
+  fileCount: 10
+};
+
+@Injectable({ providedIn: 'root' })
 export class FileService {
+  private readonly url = '/api/File';
 
-  private header! : HttpHeaders;
-  private baseApiUrl: string = `${GlobalComponent.appURL}api/File/`;
-  
-  constructor(private http: HttpClient, private notifcationService: NotificaitonService)
-  {
-    this.header =new HttpHeaders().set('Authorization', `Bearer ${localStorage.getItem("auth_token")}`);
+  constructor(private http: HttpClient) {}
+
+  upload(files: readonly File[], isPrivate: boolean, details?: { name: string; description: string }) {
+    const form = new FormData();
+    files.forEach(file => form.append('files', file));
+    form.append('isPrivate', String(isPrivate));
+
+    if (details) {
+      if (details.name.trim())
+        form.append('name', details.name.trim());
+
+      if (details.description.trim())
+        form.append('description', details.description.trim());
+    }
+
+    return this.http.post<DataFile[]>(this.url, form);
   }
 
-  public download (fileName : string, uploaderName: string, isPrivate : boolean) 
-  {    
-    this.http.get(`${this.baseApiUrl}DownloadFile?fileName=${fileName}&uploaderName=${uploaderName}&isPrivate=${isPrivate}`,{
-    headers :  this.header,
-    reportProgress: true,
-    responseType: 'blob'
-    })
-    .subscribe({
-      next: (response: any) => 
-      {
-        this.downLoadFilePopUp(response, fileName);
-      },
-      complete: () =>
-      {
-        this.notifcationService.showSuccess("Download was success!");
-      },
-      error: (err: any) => {
-        this.notifcationService.showError("Error in download! message:" + err);
-      }
+  getContent(id: string, preview = false) {
+    return this.http.get(this.url + '/' + encodeURIComponent(id) + '/content', {
+      params: { preview },
+      responseType: 'blob'
     });
   }
 
-  public deleteFile(deleteFilePath :string )
-  {
-    return this.http.delete(`${this.baseApiUrl}DeleteFile?filePath=${deleteFilePath}`,  {headers : this.header})
-  }
+  static validateUpload(files: readonly File[]): string | undefined {
+    if (files.length === 0)
+      return 'Choose at least one file.';
 
-  public multipleUpload(isPrivate : boolean, formData : any )
-  {
-    return this.http.post(`${this.baseApiUrl}Multipleupload?uploaderName=${localStorage.getItem("UserName")}&isPrivate=${isPrivate}`, formData,  {headers : this.header});
-  }
+    if (files.some(file => file.size === 0))
+      return 'Empty files cannot be uploaded.';
 
-  private downLoadFilePopUp(response: any, fileName : string) {
+    if (files.length > uploadLimits.fileCount || files.some(file => file.size > uploadLimits.fileBytes)
+      || files.reduce((sum, file) => sum + file.size, 0) > uploadLimits.batchBytes)
+      return 'Maximum 10 files, 25 MiB per file and 100 MiB per upload.';
 
-    console.log("Automatic save");
-    FileSaver.saveAs(response,  `${fileName}`);    
+    return undefined;
   }
 }

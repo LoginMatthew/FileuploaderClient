@@ -1,92 +1,48 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/services/authentication.service';
-import { NotificaitonService } from 'src/app/services/notificaiton.service';
-import { EncryptionDecryptionService } from 'src/app/services/encryption-decryption.service';
+import { NotificationService } from 'src/app/services/notification.service';
 import { UserLoginModel } from 'src/app/interfaces/userLoginModel';
-import { UserDataService } from 'src/app/services/user.data.service';
-import { AutoLougoutService } from 'src/app/services/auto.logout.service';
+import { apiError } from 'src/app/services/api-error';
 
 @Component({
   selector: 'app-login',
+  standalone: false,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class LoginComponent implements OnInit  {
+export class LoginComponent {
+  invalidLogin = false;
+  errorMessage = '';
+  showError = false;
+  hidePassword = true;
+  user: UserLoginModel = { UserName: '', Password: '' };
+  signingIn = false;
 
-  invalidLogin!: boolean;
-  errorMessage: string = '';
-  showError!: boolean;
-  hidePassword : boolean = true;
-  user : UserLoginModel = {UserName:'', Password:''};
+  constructor(private router: Router, private auth: AuthenticationService,
+    private notifications: NotificationService) {}
 
-  constructor(private router: Router,
-    private authServ : AuthenticationService,
-    private notifcationService: NotificaitonService,
-    private endecryptionService :EncryptionDecryptionService,
-    private userDataService: UserDataService,
-    private autoLogOutServ : AutoLougoutService) { }
+  login(form: NgForm): void {
+    if (!form.valid || this.signingIn)
+      return;
 
-  ngOnInit(): void {}
-
-  login = ( form: NgForm) => {
-    if (form.valid) {
-      this.userDataService.login(this.endecryptionService.encryptData(this.user))
-      .subscribe({
-
-        next: (data: any) => {
-          this.authServ.storeUserData(this.endecryptionService.decryptData(data.response),this.user.UserName, Date.now());
-        },
-        complete: () =>
-      {
-        this.invalidLogin = false; 
-        this.authServ.isLoggedIn.next(true);
-        
-        this.notifcationService.showInfo("Logged in");
-        this.autoLogOutServ.logCheck();
-        this.router.navigate(["/home"]);
+    this.signingIn = true;
+    this.showError = false;
+    this.auth.login(this.user).subscribe({
+      next: () => {
+        this.signingIn = false;
+        this.notifications.showInfo('Logged in.');
+        void this.router.navigate(['/home']);
       },
-        error: (err: HttpErrorResponse) => {
-          console.log(err);
-          this.errorMessage = this.handleError(err);
-          this.showError = true;
-          this.notifcationService.showError("Wrong username or password!")
-        }
-      });
-    }
+      error: error => {
+        this.signingIn = false;
+        this.invalidLogin = true;
+        this.errorMessage = apiError(error, 'Sign-in failed.');
+        this.showError = true;
+      }
+    });
   }
 
-  togglePassword() :void
-  {
-    this.hidePassword = !this.hidePassword;
-  }
-
-  private handleError = (error: HttpErrorResponse) : string => {
-    if(error.status === 404) {
-      return this.handleNotFound(error);
-    }
-    else if(error.status === 401) {
-      return this.handleUnauthorized(error);
-    }
-    else{
-      return "Unknown error!";
-    }
-  }
-
-  private handleNotFound = (error: HttpErrorResponse): string => {
-    this.router.navigate(['/404']);
-    return error.message;
-  }
-
-  private handleUnauthorized = (error: HttpErrorResponse) => {
-    if(this.router.url === '/login') {
-      return 'Authentication failed. Wrong username or password';
-    }
-    else {
-      this.router.navigate(["/"]);
-      return error.message;
-    }
-  }  
+  togglePassword(): void { this.hidePassword = !this.hidePassword; }
 }

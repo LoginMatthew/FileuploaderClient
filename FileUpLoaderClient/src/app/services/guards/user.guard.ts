@@ -1,21 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot } from '@angular/router';
+import { Router, UrlTree } from '@angular/router';
 import { AuthenticationService } from '../authentication.service';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
+export class UserGuard {
+  constructor(private auth: AuthenticationService, private router: Router) {}
 
-export class UserGuard implements CanActivate  {
-  constructor(private authService: AuthenticationService, private router: Router) {}
+  async canActivate(): Promise<boolean | UrlTree> {
+    if (!await this.auth.ensureSession())
+      return this.router.createUrlTree(['/login']);
 
-  canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    
-    if(this.authService.isUser())
-      return true;
-      
-    this.router.navigate(['/forbidden'], { queryParams: { returnUrl: state.url }});
-    return false;
+    return this.auth.isUser() || this.router.createUrlTree(['/forbidden']);
   }
-
 }

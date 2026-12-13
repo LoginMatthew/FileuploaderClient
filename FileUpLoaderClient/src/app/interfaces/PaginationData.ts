@@ -1,7 +1,16 @@
-import { Summary } from "./Summary";
-import { DataFile } from "./datafile.model";
+export interface PageRequest {
+  page: number;
+  pageSize: number;
+  selectedType: string;
+  isDescendingOrder: boolean;
+  filterNameSearch: string;
+}
 
-export interface PaginationFileData{
-    summary: Summary,
-    listOfData: DataFile[]
+export interface PageResult<T> {
+  summary: {
+    totalCount: number;
+    totalPages: number;
+    actualPage: number;
+  };
+  listOfData: T[];
 }

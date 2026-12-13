@@ -65,13 +65,13 @@
                     </ng-container>
                   </section>      
                   <section class="row" data-bs-toggle="tooltip" data-bs-placement="top" title="If check user rights are given">
-                      <section *ngIf="isAdmminLoggedIn" class="col mb-3">
+                      <section *ngIf="isAdminLoggedIn" class="col mb-3">
                           <label style="cursor: pointer;" class="mx-2" for="adminCheckBox">IsAdmin:</label>
                           <input style="cursor: pointer;" type="checkbox" class="form-check-input" id="adminCheckBox" name="IsAdmin"   [(ngModel)]="isAdmin"  [ngModelOptions]="{standalone: true}">
                       </section>
-                      <section *ngIf="!isGuestRegister" class="col mb-3" data-bs-toggle="tooltip" data-bs-placement="top" title="If it is checked user rights are given if not checked Guest rights are given!">
-                          <label style="cursor: pointer;" class="mx-2" for="userCheckBox">isUser:</label>
-                          <input style="cursor: pointer;" type="checkbox" class="form-check-input" id="userCheckBox" name="isUser" [(ngModel)]="isUser"  [ngModelOptions]="{standalone: true}">
+                      <section *ngIf="isAdminLoggedIn" class="col mb-3" data-bs-toggle="tooltip" data-bs-placement="top" title="If it is checked user rights are given if not checked Guest rights are given!">
+                          <label style="cursor: pointer;" class="mx-2" for="userCheckBox">User:</label>
+                          <input style="cursor: pointer;" type="checkbox" class="form-check-input" id="userCheckBox" name="isUser" [(ngModel)]="isUser" [disabled]="isAdmin"  [ngModelOptions]="{standalone: true}">
                       </section>
                   </section>            
                 </form>          
@@ -79,7 +79,7 @@
             </section>  
             <section class="row">
               <section class="col my-2 d-flex justify-content-center">
-                <button type="button" class="btn btn-primary" (click)="registerNewUser()" data-bs-placement="top" title="Register a new user with the given data!" [disabled]="!registerForm.valid">Create New User </button>
+                <button type="button" class="btn btn-primary" (click)="registerNewUser()" data-bs-placement="top" title="Register a new user with the given data!" [disabled]="registerForm.invalid || saving">Create New User </button>
               </section>
             </section>       
           </section>

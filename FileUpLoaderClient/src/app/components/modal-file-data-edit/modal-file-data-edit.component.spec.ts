@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ModalFileDataEditComponent } from './modal-file-data-edit.component';
@@ -8,10 +9,11 @@ describe('ModalFileDataEditComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ModalFileDataEditComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(ModalFileDataEditComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput("dataFile", { id: "file", name: "Test" });
     fixture.detectChanges();
   });
 

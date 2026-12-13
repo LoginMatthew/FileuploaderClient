@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ModalPictureComponent } from './modal-picture.component';
@@ -8,7 +9,7 @@ describe('ModalPictureComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ModalPictureComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(ModalPictureComponent);
     component = fixture.componentInstance;

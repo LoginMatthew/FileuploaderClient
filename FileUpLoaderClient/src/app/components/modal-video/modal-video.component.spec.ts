@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ModalVideoComponent } from './modal-video.component';
@@ -8,7 +9,7 @@ describe('ModalVideoComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ModalVideoComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(ModalVideoComponent);
     component = fixture.componentInstance;

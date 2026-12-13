@@ -1,62 +1,46 @@
-import { Component } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
-import { NotificaitonService } from "src/app/services/notificaiton.service";
-import { FileService } from "src/app/services/file.service";
+import { Component } from '@angular/core';
+import { FileService } from 'src/app/services/file.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { apiError } from 'src/app/services/api-error';
 
 @Component({
-  selector: "app-multiple-file-upload",
-  templateUrl: "./multiple-file-upload.component.html",
-  styleUrls: ["./multiple-file-upload.component.css"],
+  selector: 'app-multiple-file-upload',
+  standalone: false,
+  templateUrl: './multiple-file-upload.component.html',
+  styleUrls: ['./multiple-file-upload.component.css']
 })
-
 export class MultipleFileUploadComponent {
-  status: "initial" | "uploading" | "success" | "fail" = "initial";
+  status: 'initial' | 'uploading' | 'success' | 'fail' = 'initial';
   files: File[] = [];
-  isPrivate : boolean = false;
+  isPrivate = false;
 
-  constructor(private http: HttpClient,
-    private notifcationService: NotificaitonService,
-    private fileService : FileService) {}
+  constructor(private fileService: FileService, private notifications: NotificationService) {}
 
-  onChange(event: any) 
-  {
-    const files = event.target.files;
-
-    if (files.length)
-    {
-      this.status = "initial";
-      this.files = files;
-    }
+  onChange(event: Event): void {
+    this.files = Array.from((event.target as HTMLInputElement).files ?? []);
+    this.status = 'initial';
   }
 
-  onUpload() 
-  {
-    if (this.files.length)
-    {
-      const formData = new FormData();
+  onUpload(): void {
+    if (this.status === 'uploading')
+      return;
 
-      [...this.files].forEach((file) => {
-        var extenstion  = (file.name.split(".")[file.name.split(".").length-1]).toString();
-        var fileName = file.name.substring(0,file.name.length-(extenstion.length)-1);    
-        var newFileName =  fileName+"_"+Date.now().toString()+"."+extenstion;
-        formData.append("file", file, newFileName);
-      });
-
-      var upload$ = this.fileService.multipleUpload(this.isPrivate, formData);
-      this.status = "uploading";
-
-      upload$.subscribe({
-        complete: () =>
-        {
-          this.status = "success";
-          this.notifcationService.showSuccess("File upload was successful!");
-        },
-        error: (error: any) => 
-        {
-          this.status = "fail";
-          this.notifcationService.showError("Something went wrong during upload!");
-        },
-      });
+    const invalid = FileService.validateUpload(this.files);
+    if (invalid) {
+      this.notifications.showError(invalid);
+      return;
     }
+
+    this.status = 'uploading';
+    this.fileService.upload(this.files, this.isPrivate).subscribe({
+      next: () => {
+        this.status = 'success';
+        this.notifications.showSuccess('Files uploaded.');
+      },
+      error: error => {
+        this.status = 'fail';
+        this.notifications.showError(apiError(error, 'The files could not be uploaded.'));
+      }
+    });
   }
 }

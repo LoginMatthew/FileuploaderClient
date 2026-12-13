@@ -1,77 +1,113 @@
-
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { JwtHelperService } from '@auth0/angular-jwt';
-import { AuthenticatedResponse } from '../interfaces/AuthenticatedResponse.model';
+import { HttpBackend, HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { BehaviorSubject, Observable, firstValueFrom, tap } from 'rxjs';
+import { AuthenticatedResponse } from '../interfaces/AuthenticatedResponse.model';
+import { UserLoginModel } from '../interfaces/userLoginModel';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class AuthenticationService {
-  //Send notification if any user loggedin
-  public isLoggedIn : BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private readonly http = new HttpClient(inject(HttpBackend));
+  private readonly router = inject(Router);
+  private readonly loginState = new BehaviorSubject(false);
+  private session: AuthenticatedResponse | null = null;
+  private refreshRequest?: Promise<boolean>;
+  private sessionVersion = 0;
+  private canRestoreSession = true;
 
-  timeout! : number;
-  private isLoginEpxired : boolean = false;
+  readonly isLoggedIn = this.loginState.asObservable();
 
-  constructor(private jwtHelper: JwtHelperService, private router :Router) { }
-
-  public logout = () => {
-    this.router.navigate(['/login']);
-    localStorage.clear();    
-    this.isLoggedIn.next(false);
+  get accessToken(): string | undefined {
+    return this.session?.token;
   }
 
-  public storeUserData(response :AuthenticatedResponse, userName : string, time : any)
-  {
-    localStorage.setItem("auth_token", response.token);
-    localStorage.setItem("UserName", userName.toLowerCase());
-    localStorage.setItem("auth_refreshToken", response.refreshToken ); 
-    localStorage.setItem("role", response.role);      
-    localStorage.setItem("id", response.id+"");
-    localStorage.setItem('loginIntervalTime', JSON.stringify(response.expireTimeInMinutes));
-    localStorage.setItem('loginTime', JSON.stringify(time));
+  get userId(): number | undefined {
+    return this.session?.id;
   }
 
-  public isUserAuthenticated  () :boolean
-  {
-    const token = localStorage.getItem("auth_token");
-    
-    if(token != null)
-    {
-      this.isLoginEpxired = true;
-      return !this.jwtHelper.isTokenExpired(token);      
+  get role(): string {
+    return this.session?.role ?? '';
+  }
+
+  login(user: UserLoginModel): Observable<AuthenticatedResponse> {
+    return this.http.post<AuthenticatedResponse>('/api/User/login', user).pipe(
+      tap(session => {
+        this.sessionVersion++;
+        this.canRestoreSession = true;
+        this.updateSession(session);
+      })
+    );
+  }
+
+  async ensureSession(rejectedToken?: string): Promise<boolean> {
+    if (this.session && this.session.token !== rejectedToken && Date.parse(this.session.expiresAt) > Date.now())
+      return true;
+
+    if (!this.canRestoreSession)
+      return false;
+
+    if (this.refreshRequest)
+      return this.refreshRequest;
+
+    const version = this.sessionVersion;
+    const refresh = async () => {
+      if (version !== this.sessionVersion)
+        return false;
+
+      try {
+        const session = await firstValueFrom(this.http.post<AuthenticatedResponse>('/api/Token/refresh', {}));
+        if (version !== this.sessionVersion)
+          return false;
+
+        this.updateSession(session);
+        return true;
+      }
+      catch {
+        if (version === this.sessionVersion)
+          this.updateSession(null);
+
+        return false;
+      }
+    };
+    this.refreshRequest = (typeof navigator.locks === 'undefined'
+      ? refresh()
+      : navigator.locks.request('fileuploader-session', refresh)).finally(() => this.refreshRequest = undefined);
+    return this.refreshRequest;
+  }
+
+  async logout(): Promise<void> {
+    this.sessionVersion++;
+    this.canRestoreSession = false;
+    this.updateSession(null);
+
+    try {
+      await this.refreshRequest;
+      const revoke = () => firstValueFrom(this.http.post<void>('/api/Token/revoke', {}));
+      await (typeof navigator.locks === 'undefined' ? revoke() : navigator.locks.request('fileuploader-session', revoke));
     }
-
-    return false;    
+    finally {
+      await this.router.navigateByUrl('/login');
+    }
   }
 
-  public isAdmin = () : boolean => this.getRole('Administrator');
-  public isUser = () : boolean =>  this.getRole('User');
-  
-  public getLoggedUserName =() : string =>{
-    const token = localStorage.getItem("auth_token");
-    
-    if (token != null)
-    {
-      const decodedToken = this.jwtHelper.decodeToken(token);
-      return decodedToken['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'];
-    }
-
-    return "";
+  isUserAuthenticated(): boolean {
+    return this.session !== null;
   }
 
-  private getRole (checkRole : string) : boolean
-  {
-    const token = localStorage.getItem("auth_token");
-    if (token != null)
-    {
-      const decodedToken = this.jwtHelper.decodeToken(token);
-      var role = decodedToken['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-      return (role as string).includes(checkRole);
-    }
+  isAdmin(): boolean {
+    return this.role === 'Administrator';
+  }
 
-    return false;
+  isUser(): boolean {
+    return this.role === 'User' || this.isAdmin();
+  }
+
+  getLoggedUserName(): string {
+    return this.session?.userName ?? '';
+  }
+
+  private updateSession(session: AuthenticatedResponse | null): void {
+    this.session = session;
+    this.loginState.next(session !== null);
   }
 }

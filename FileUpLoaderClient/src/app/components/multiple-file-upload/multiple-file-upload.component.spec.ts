@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MultipleFileUploadComponent } from './multiple-file-upload.component';
@@ -8,7 +9,7 @@ describe('MultipleFileUploadComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [MultipleFileUploadComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(MultipleFileUploadComponent);
     component = fixture.componentInstance;

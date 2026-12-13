@@ -1,182 +1,80 @@
-
-import { UserModel } from 'src/app/interfaces/user.model';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { GlobalComponent } from 'src/app/global-component';
-import { ModalDismissReasons, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Component, EventEmitter, Input, Output, TemplateRef } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { AccountRole, UserModel } from 'src/app/interfaces/user.model';
 import { AuthenticationService } from 'src/app/services/authentication.service';
-import { NotificaitonService } from 'src/app/services/notificaiton.service';
+import { NotificationService } from 'src/app/services/notification.service';
 import { UserDataService } from 'src/app/services/user.data.service';
-import { EncryptionDecryptionService } from 'src/app/services/encryption-decryption.service';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { apiError } from 'src/app/services/api-error';
+import { passwordErrors, passwordValidators, passwordsMatch } from 'src/app/services/password-validation';
 
 @Component({
   selector: 'app-modal-edit-user',
+  standalone: false,
   templateUrl: './modal-edit-user.component.html',
   styleUrls: ['./modal-edit-user.component.css']
 })
-export class ModalEditUserComponent implements  OnInit {
-  @Input() inputUser : UserModel = { userName:"",   roles:"", id:0, updateDoneByUserID:0, newPassword:""};
-  @Output() isUserModifed:EventEmitter<boolean> =new EventEmitter<boolean>(); 
-  user: UserModel = {id:0, userName:"", roles:"", updateDoneByUserID:0, newPassword:""};
-  apiDbUrl = `${GlobalComponent.appURL}api/Auth/Update`;
-  closeResult: string ='';
-  isAdmminLoggedIn : boolean = false;
-  isAdmin : boolean = false;
-  isUser : boolean = false;
-  isPasswordEdit: boolean = false;
-  hidePassword : boolean = true;
-  hidePassword2 : boolean = true;
-  password : string = '';
-  confirmPassword : string  = '';
-  passwordModify: FormGroup;
-  isAllowedToEdit : boolean = false;
+export class ModalEditUserComponent {
+  @Input({ required: true }) inputUser!: UserModel;
+  @Output() readonly isUserModified = new EventEmitter<boolean>();
+  isAdmin = false;
+  isUser = false;
+  isPasswordEdit = false;
+  hidePassword = true;
+  hidePassword2 = true;
+  saving = false;
+  readonly passwordModify;
+  readonly error_messages = { password: passwordErrors, confirmPassword: passwordErrors };
+  private modal?: NgbModalRef;
 
-  error_messages  = 
-  {
-    'userName': [
-      { type: 'required', message: 'User Name is required!' },
-    ],
-    'password': [
-      { type: 'required', message: 'Password is required.' },
-      { type: 'minlength', message: `Password minimum length at least ${GlobalComponent.passwordMininumLength} !` },
-      { type: 'maxlength', message: `Password maximum length at least ${GlobalComponent.passwordMaximumLength} !` }
-    ],
-    'confirmPassword': [
-      { type: 'required', message: 'Password is required.' },
-      { type: 'minlength', message: `Password minimum length at least ${GlobalComponent.passwordMininumLength} !` },
-      { type: 'maxlength', message: `Password maximum length at least ${GlobalComponent.passwordMaximumLength} !` },
-    ],
+  constructor(private modalService: NgbModal, private auth: AuthenticationService,
+    private notifications: NotificationService, private users: UserDataService, formBuilder: FormBuilder) {
+    this.passwordModify = formBuilder.nonNullable.group({
+      password: ['', passwordValidators],
+      confirmPassword: ['', passwordValidators]
+    }, { validators: passwordsMatch });
   }
 
-  constructor(private modalService: NgbModal,
-    private authServ: AuthenticationService,
-    private notifacationService: NotificaitonService,
-    private userDataService: UserDataService,
-    private endecryptionService :EncryptionDecryptionService,
-    public formBuilder: FormBuilder)
-    {
-      this.passwordModify = this.formBuilder.group(
-        {
-          userName: ["",Validators.required],
-          password: new FormControl('', Validators.compose([
-            Validators.required,
-            Validators.minLength(4),
-            Validators.maxLength(30)
-    
-          ])),
-          confirmPassword: new FormControl('', Validators.compose([
-            Validators.required,
-            Validators.minLength(4),
-            Validators.maxLength(30)
-          ])),
-        },
-        {
-          validator: this.passwordCheck.bind(this)
-        }
-      );
-    }
-
-  ngOnInit()
-  {  
-    this.isAllowedToEdit = this.authServ.isUser() && this.inputUser.roles.includes("Guest") || this.authServ.isAdmin();
-    this.user.id = this.inputUser.id;
-    this.user.userName = this.inputUser.userName;
-    this.user.roles = this.inputUser.roles;
-    this.isAdmminLoggedIn = this.authServ.isAdmin();
-    this.reset();
-
-    this.passwordModify = this.formBuilder.group(
-      {
-        password: new FormControl('', Validators.compose([
-          Validators.required,
-          Validators.minLength(4),
-          Validators.maxLength(30)  
-        ])),
-        confirmPassword: new FormControl('', Validators.compose([
-          Validators.required,
-          Validators.minLength(4),
-          Validators.maxLength(30)
-        ])),
-      },
-      {
-        validator: this.passwordCheck.bind(this)
-      }
-    );
+  get isAllowedToEdit(): boolean {
+    return this.auth.isAdmin();
   }
 
-  passwordCheck(formGroup: FormGroup) {
-    const password = formGroup.get('password')?.value;
-    const confirmPassword = formGroup.get('confirmPassword')?.value;
-    
-    return password === confirmPassword ? null : { passwordNotMatch: true };
+  get canChangeRole(): boolean {
+    return this.auth.isAdmin() && this.inputUser?.id !== this.auth.userId;
   }
 
-  edit()
-  {
-    this.user.roles = this.isAdmin ? "User;Administrator" : this.isUser && !this.isAdmin ? "User" : "Guest"
-    this.user.newPassword = this.isPasswordEdit ? this.passwordModify.get('password')?.value : "";
-    this.user.updateDoneByUserID = Number(localStorage.getItem("id"));
-    
-    this.userDataService.modifyUserData(this.endecryptionService.encryptData(this.user))
-    .subscribe({      
-      error: error => {
-        console.error('There was an error!', error);
-        this.reset();
-        this.isUserModifed.emit(false);
-        this.notifacationService.showError("Something went wrong during modification!");
-      },
-      complete: () =>
-      {
-        this.notifacationService.showSuccess("Modification was successful!");
-        this.isUserModifed.emit(true);
-      }
-    });
-
-    this.modalService.dismissAll();
-  }
-
-  open(content : any) {  
-    this.modalService.open(content, {ariaLabelledBy: 'modal-basic-title'}).result.then((result) => 
-    {
-      this.closeResult = `Closed with: ${result}`;
-    }, 
-    (reason) => 
-    {
-      this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
-    });
-  }
-
-  getDismissReason(reason: any): string {
-    this.reset();
-    
-    if (reason === ModalDismissReasons.ESC) 
-    {      
-      return 'by pressing ESC';
-    }
-    else if (reason === ModalDismissReasons.BACKDROP_CLICK)
-    {
-      return 'by clicking on a backdrop';
-    } 
-    else 
-    {
-      return  `with: ${reason}`;
-    }
-  }
-
-  togglePassword() :void
-  {
-    this.hidePassword = !this.hidePassword;
-  }
-
-  togglePassword2() :void
-  {
-    this.hidePassword2 = !this.hidePassword2;
-  }
-
-  private reset() : void
-  {
-    this.isUser = this.inputUser.roles.includes("User");
-    this.isAdmin = this.inputUser.roles.includes("Administrator");
+  open(content: TemplateRef<unknown>): void {
+    this.isUser = this.inputUser.roles === 'User';
+    this.isAdmin = this.inputUser.roles === 'Administrator';
     this.isPasswordEdit = false;
+    this.hidePassword = this.hidePassword2 = true;
+    this.passwordModify.reset();
+    this.modal = this.modalService.open(content, { ariaLabelledBy: 'user-edit-title' });
   }
+
+  edit(): void {
+    if (this.saving || (this.isPasswordEdit && this.passwordModify.invalid))
+      return;
+
+    const role: AccountRole = this.canChangeRole
+      ? this.isAdmin ? 'Administrator' : this.isUser ? 'User' : 'Guest'
+      : this.inputUser.roles;
+    const newPassword = this.isPasswordEdit ? this.passwordModify.getRawValue().password : undefined;
+    this.saving = true;
+    this.users.modifyUserData(this.inputUser.id, role, newPassword).subscribe({
+      next: () => {
+        this.saving = false;
+        this.modal?.close();
+        this.notifications.showSuccess('User updated.');
+        this.isUserModified.emit(true);
+      },
+      error: error => {
+        this.saving = false;
+        this.notifications.showError(apiError(error, 'The user could not be updated.'));
+      }
+    });
+  }
+
+  togglePassword(): void { this.hidePassword = !this.hidePassword; }
+  togglePassword2(): void { this.hidePassword2 = !this.hidePassword2; }
 }

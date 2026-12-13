@@ -1,8 +1,8 @@
 
-<section class="row">          
-    <button [disabled]="!isAllowedToEdit" class="btn btn-outline-primary" (click)="open(popupmodal)"><i class="bi bi-pen"> Edit</i></button>          
+<section class="row">
+    <button [disabled]="!isAllowedToEdit" class="btn btn-outline-primary" (click)="open(popupmodal)"><i class="bi bi-pen"> Edit</i></button>
 </section>
-  
+
 <section class="container">
   <ng-template #popupmodal let-modal>
     <header class="modal-header" style="text-align: center; display: block;">
@@ -13,20 +13,15 @@
         <form>
           <section class="mb-3">
             <label for="name">User Name</label>
-            <input type="text" class="form-control" id="name" name="name" [(ngModel)]="user.userName" disabled>
+            <input type="text" class="form-control" id="name" name="name" [value]="inputUser.userName" disabled>
           </section>
-          <section *ngIf="isAdmminLoggedIn" class="col mb-3">
+          <section *ngIf="isAllowedToEdit" class="col mb-3">
             <label  for="isPasswordModify">Modify Password:</label>
             <input type="checkbox" class="form-check-input" id="isPasswordModify" name="isPasswordModify"  [(ngModel)]="isPasswordEdit">
           </section>
           <section class="mb-3" *ngIf="isPasswordEdit">
             <form  [formGroup]="passwordModify" autocomplete="off">
               <section>
-                <ng-container *ngFor="let error of error_messages.userName">
-                  <section class="form-group my-2" class="alert alert-danger" role="alert"  *ngIf="passwordModify.get('userName')?.dirty">
-                    {{ error.message }}
-                  </section>               
-                </ng-container>
               </section>
               <section class="mb-3">
                   <label for="name">New Password:</label>
@@ -43,7 +38,7 @@
                 <ng-container *ngFor="let error of error_messages.password">
                   <section class="form-group my-2" class="alert alert-danger" role="alert"  *ngIf="passwordModify.get('password')?.hasError(error.type) && (passwordModify.get('password')?.dirty || passwordModify.get('password')?.touched)">
                     {{ error.message }}
-                  </section>               
+                  </section>
                 </ng-container>
               </section>
               <section class="mb-3">
@@ -58,30 +53,30 @@
                 </div>
               </section>
               <section>
-                <ng-container *ngFor="let error of error_messages.confirmPassword">   
+                <ng-container *ngFor="let error of error_messages.confirmPassword">
                   <section class="form-group my-2" class="alert alert-danger" role="alert" *ngIf="passwordModify.get('confirmPassword')?.hasError(error.type) && (passwordModify.get('confirmPassword')?.dirty || passwordModify.get('confirmPassword')?.touched)">
                     {{ error.message }}
                   </section>
                 </ng-container>
-              </section>           
-            </form> 
+              </section>
+            </form>
           </section>
           <section class="mb-2">
             <label >Modify User's Roles:</label>
           </section>
           <section class="row" data-bs-toggle="tooltip" data-bs-placement="top" title="If check user rights are given">
-              <section *ngIf="isAdmminLoggedIn" class="col mb-3">
+              <section *ngIf="canChangeRole" class="col mb-3">
                   <label class="mx-2" for="adminCheckBox">IsAdmin:</label>
                   <input type="checkbox" class="form-check-input" id="adminCheckBox" name="IsAdmin"  [(ngModel)]="isAdmin">
               </section>
               <section class="col mb-3" data-bs-toggle="tooltip" data-bs-placement="top" title="If it is checked user rights are given if not checked Guest rights are given! User only able to upgrade Guest to USER but not able to down!">
                   <label class="mx-2" for="userCheckBox">isUser:</label>
-                  <input (disabled)="isUser" type="checkbox" class="form-check-input" id="userCheckBox" name="isUser" [(ngModel)]="isUser">
+                  <input [disabled]="isAdmin" type="checkbox" class="form-check-input" id="userCheckBox" name="isUser" [(ngModel)]="isUser">
               </section>
-          </section>   
+          </section>
           <section class="row">
             <section class="col-12 d-flex justify-content-center">
-              <button (disabled)="isUser" type="button" class="btn btn-primary float-start mx-2 my-2" (click)="edit()">Edit</button>
+              <button [disabled]="saving || (isPasswordEdit && passwordModify.invalid)" type="button" class="btn btn-primary float-start mx-2 my-2" (click)="edit()">Edit</button>
               <button type="button" class="btn btn-danger float-right mx-2 my-2"  (click)="modal.dismiss('Cross click')">Close</button>
             </section>
           </section>

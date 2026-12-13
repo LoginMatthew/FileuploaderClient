@@ -9,7 +9,7 @@
         <section class="row">
           <section class="mb-3">
             <label for="formFile" class="form-label mb-2">Data information handled by server!!! <i class="bi bi-info-circle" data-bs-toggle="tooltip" data-bs-placement="top" title="Name will be the given file's name and description's content will be the given file's type"></i></label>
-            <input class="form-control" type="file" id="formFile" multiple (change)="onChange($event)" style="cursor: pointer;">
+            <input class="form-control" type="file" id="formFile" multiple (change)="onChange($event)" [disabled]="status === 'uploading'" style="cursor: pointer;">
           </section>
           <section class="my-2" data-bs-toggle="tooltip" data-bs-placement="top" title="Private content: Only visible by uploader and administrator">
             <label class="form-check-label mx-2" for="privateContent"><i class="bi bi-incognito"> Is Private:</i></label>
@@ -30,6 +30,7 @@
                 <li>Size: {{file.size}} bytes</li>
               </ul>
             </section>
+              <p class="small text-muted">Maximum 10 files, 25 MiB each and 100 MiB total.</p>
               <section style="margin-bottom: 1rem;" [ngSwitch]="status">
                 <header>
                   <h4>Upload status: </h4>
@@ -41,7 +42,7 @@
               </section>
               <section style="margin-bottom: 5rem;" class="col">
                 <section class="row" >
-                  <button  type="button" class="btn btn-primary my-3" (click)="onUpload()"><i class="bi bi-cloud-upload"></i> Upload File(s)</button>
+                  <button  type="button" class="btn btn-primary my-3" (click)="onUpload()" [disabled]="status === 'uploading' || files.length === 0"><i class="bi bi-cloud-upload"></i> Upload File(s)</button>
                 </section>  
                 <section class="row" *ngIf="status.includes('success')">
                   <button type="button" [routerLink]="'/showAllData'" class="btn btn-info"><i class="bi bi-database"> Show  all uploaded file(s)</i></button>

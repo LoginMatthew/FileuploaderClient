@@ -11,13 +11,14 @@
         <section class="row">
           <section class="col create my-3" *ngIf="isCreate">
             <form>
+              <p class="small text-muted">Maximum file size 25 MiB.</p>
               <section class="mb-3">
                 <label for="name">Name</label>
-                <input type="text" class="form-control" id="name" name="name" placeholder="Enter a name" [(ngModel)]="dFile.name">
+                <input type="text" class="form-control" id="name" name="name" maxlength="255" placeholder="Enter a name" [(ngModel)]="dFile.name">
               </section>
               <section class="mb-3">
                 <label for="description">Description</label>
-                <input type="text" class="form-control" id="description" name="description" placeholder="Enter a Description" [(ngModel)]="dFile.description">
+                <input type="text" class="form-control" id="description" name="description" maxlength="2000" placeholder="Enter a Description" [(ngModel)]="dFile.description">
               </section>
               <section class="mb-3" data-bs-placement="top" title="Private content: Only visible by uploader and administrator">
                 <i class="bi bi-incognito" style="font-size: 1.5rem;"></i>
@@ -26,8 +27,8 @@
               </section>
               <section class="row">
                 <section class="col d-flex align-items-center justify-content-center">
-                  <input type="file" #file placeholder="Choose file" (change)="onChange($event)"  style="display:none;" multiple>
-                  <button type="button" style="width: 120px;" class="btn btn-success"  (click)="file.click()">Choose File</button>
+                  <input type="file" #fileInput placeholder="Choose file" (change)="onChange($event)"  style="display:none;" [disabled]="uploading">
+                  <button type="button" style="width: 120px;" class="btn btn-success"  (click)="fileInput.click()">Choose File</button>
                 </section>
               </section>              
               <section class="row" style="margin-bottom:15px;">                
@@ -57,7 +58,7 @@
               </section>
               <section class="row">
                 <section class="col d-flex align-items-center justify-content-center">
-                  <button style="margin-bottom: 3rem; width: 150px;" type="button" class="btn btn-primary" (click)="uploadFile()"><i class="bi bi-cloud-upload"></i> Upload Data </button>
+                  <button style="margin-bottom: 3rem; width: 150px;" type="button" class="btn btn-primary" (click)="uploadFile()" [disabled]="uploading || !file"><i class="bi bi-cloud-upload"></i> Upload Data </button>
                 </section>
               </section>
             </form>
@@ -77,7 +78,3 @@
     </mat-card>
   </section>
 </section>
-
-
-
-

@@ -1,10 +1,11 @@
 export interface DataFile {
-    id: string,
-    name: string,
-    description: string,
-    filePath: string,
-    uploader: string,
-    creationDate: Date,
-    fileType: string,
-    isPrivate: boolean
+  id: string;
+  name: string;
+  description: string;
+  uploader: string | null;
+  creationDate: string | null;
+  fileType: string;
+  isPrivate: boolean;
+  downloadName: string;
+  canManage: boolean;
 }

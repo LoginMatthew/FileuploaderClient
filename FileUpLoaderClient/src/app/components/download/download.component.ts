@@ -1,27 +1,43 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FileService } from 'src/app/services/file.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { apiError } from 'src/app/services/api-error';
 
 @Component({
   selector: 'app-download',
+  standalone: false,
   templateUrl: './download.component.html',
   styleUrls: ['./download.component.css']
 })
-export class DownloadComponent implements OnInit {
-  @Input()  fileUrl: string = "";
-  @Input() nameOfButton = "";
-  fileName: string = "";
-  @Input() uploaderName : string ="";
-  @Input() isPrivate : boolean = false;
-  
-  constructor(private fileSersvice: FileService) {}
+export class DownloadComponent {
+  @Input() fileId = '';
+  @Input() fileName = '';
+  @Input() nameOfButton = '';
+  downloading = false;
 
-  ngOnInit(): void 
-  {
-    this.fileName = this.fileUrl.split("\\")[this.fileUrl.split("\\").length -1].toString();
+  constructor(private files: FileService, private notifications: NotificationService) {}
+
+  downloadFile(): void {
+    if (this.downloading)
+      return;
+
+    this.downloading = true;
+    this.files.getContent(this.fileId).subscribe({
+      next: blob => {
+        this.downloading = false;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = this.fileName;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: error => {
+        this.downloading = false;
+        this.notifications.showError(apiError(error, 'The file could not be downloaded.'));
+      }
+    });
   }
-  
-  downloadFile()
-  {
-    this.fileSersvice.download(this.fileName,this.uploaderName, this.isPrivate);
-  } 
 }

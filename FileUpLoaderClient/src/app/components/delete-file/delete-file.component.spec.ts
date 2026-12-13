@@ -1,3 +1,4 @@
+import { AppModule } from '../../app.module';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DeleteFileComponent } from './delete-file.component';
@@ -8,7 +9,7 @@ describe('DeleteFileComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [DeleteFileComponent]
+      imports: [AppModule]
     });
     fixture = TestBed.createComponent(DeleteFileComponent);
     component = fixture.componentInstance;
