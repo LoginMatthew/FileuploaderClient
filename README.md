@@ -14,11 +14,19 @@ Angular 22.3 and TypeScript browser client for the [Fileuploader Server](https:/
 
 Captured with sample data in a separate test database.
 
-![ Angular Users page in light mode](docs/screenshots/users-light.webp)
+![Angular file overview in light mode](docs/screenshots/overview-light.webp)
 
-- [System settings and audit log in dark mode](docs/screenshots/settings-dark.webp)
-- [Mobile view](docs/screenshots/files-mobile.webp)
-- [File upload and size limit](docs/screenshots/qa-upload-desktop.jpg)
+| User directory | File upload and size limits |
+| --- | --- |
+| ![Angular user directory with sortable columns](docs/screenshots/users-light.webp) | ![Angular file upload page with the current upload size limits](docs/screenshots/qa-upload-desktop.jpg) |
+
+### System settings and audit log
+
+![Angular system settings and audit log in dark mode](docs/screenshots/settings-dark.webp)
+
+### Mobile file library
+
+<img src="docs/screenshots/files-mobile.webp" alt="Angular file library on a mobile screen" width="360">
 
 ## Languages
 
