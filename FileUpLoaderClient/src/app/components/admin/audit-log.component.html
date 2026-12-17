@@ -1,0 +1,41 @@
+<section class="surface" [attr.aria-busy]="loading">
+  <header class="page-heading">
+    <h2 class="h4 mb-0">{{ 'audit' | uiText }}</h2>
+    <button type="button" class="btn btn-outline-secondary" [disabled]="loading" (click)="load()">
+      {{ (error ? 'retry' : 'refreshAudit') | uiText }}
+    </button>
+  </header>
+  <app-list-filter searchLabel="searchAudit" [showSort]="false" (filterChanged)="applyFilter($event)"></app-list-filter>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr>
+        @for (column of columns; track column.key) {
+          <th appSortHeader [label]="column.label" [active]="sortBy === column.key" [descending]="descending"
+            (sortRequested)="changeSort(column.key)"></th>
+        }
+      </tr></thead>
+      <tbody class="table-group-divider">
+        @if (loading) {
+          <tr><td colspan="5"><app-loading-indicator></app-loading-indicator></td></tr>
+        } @else if (error) {
+          <tr><td colspan="5"><p class="alert alert-danger mb-0" role="alert">{{ error | uiText }}</p></td></tr>
+        } @else if (entries.length === 0) {
+          <tr><td colspan="5" class="text-body-secondary">{{ (search ? 'noResults' : 'auditEmpty') | uiText }}</td></tr>
+        } @else {
+          @for (entry of entries; track entry.id) {
+            <tr>
+              <td>{{ entry.occurredAt | uiDate }} UTC</td>
+              <td class="text-break">{{ entry.actorName || '—' }}</td>
+              <td>{{ entry.action | uiText }}</td>
+              <td class="text-break">{{ entry.target || '—' }}</td>
+              <td>{{ entry.fileCount }}</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  <mat-paginator [length]="total" [pageIndex]="page" [pageSize]="pageSize"
+    [pageSizeOptions]="[10, 25, 50]" (page)="changePage($event)"></mat-paginator>
+</section>

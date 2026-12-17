@@ -1,84 +1,138 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { PageEvent } from '@angular/material/paginator';
-import { Subscription } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
+import { AuthenticationService } from 'src/app/services/authentication.service';
+import { NotificationService } from 'src/app/services/notification.service';
+import { ConfirmActionService } from 'src/app/shared/confirm-action.service';
 import { DataFile } from 'src/app/interfaces/datafile.model';
 import { FileDataService } from 'src/app/services/file-data.service';
-import { NotificationService } from 'src/app/services/notification.service';
 import { apiError } from 'src/app/services/api-error';
+import { FilterOption, ListFilter } from 'src/app/shared/list-filter/list-filter.model';
 
 @Component({
   selector: 'app-show-all-file',
   standalone: false,
-  templateUrl: './show-all-file.component.html',
-  styleUrls: ['./show-all-file.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  templateUrl: './show-all-file.component.html'
 })
 export class ShowAllFileComponent implements OnInit, OnDestroy {
-  readonly displayedColumns = ['content', 'details', 'options'];
-  dFiles: DataFile[] = [];
-  filterName = 'All Files';
-  fileNameSearch = '';
-  isDescendingOrder = false;
+  readonly fileFilters: FilterOption[] = [
+    { value: 'all', label: 'all' },
+    { value: 'image', label: 'images' },
+    { value: 'video', label: 'videos' },
+    { value: 'audio', label: 'audio' }
+  ];
+  readonly fileSortOptions: FilterOption[] = [
+    { value: 'name', label: 'name' },
+    { value: 'uploader', label: 'uploader' },
+    { value: 'created', label: 'createdAt' },
+    { value: 'updated', label: 'updatedAt' },
+    { value: 'type', label: 'type' },
+    { value: 'visibility', label: 'visibility' }
+  ];
+  visibleFiles: DataFile[] = [];
   totalCount = 0;
   currentPage = 0;
   pageSize = 5;
-  private selectedType = 'all';
+  loading = true;
+  error = '';
+  restoringId: string | null = null;
+
+  private filter: ListFilter = { search: '', type: 'all', descending: false };
   private request?: Subscription;
 
-  constructor(private files: FileDataService, private notifications: NotificationService) {}
+  constructor(
+    private files: FileDataService,
+    private auth: AuthenticationService,
+    private notifications: NotificationService,
+    private confirm: ConfirmActionService
+  ) {}
 
-  ngOnInit(): void { this.loadFiles(); }
-  ngOnDestroy(): void { this.request?.unsubscribe(); }
-
-  getAllData(): void { this.getFilterTypeData('all', 'All Files'); }
-
-  getFilterTypeData(type: string, label: string): void {
-    this.selectedType = type;
-    this.filterName = label;
-    this.getFilterNameData();
+  get isAdmin(): boolean {
+    return this.auth.isAdmin();
   }
 
-  getFilterNameData(): void {
+  ngOnInit(): void {
+    this.loavisibleFiles();
+  }
+  ngOnDestroy(): void {
+    this.request?.unsubscribe();
+  }
+
+  applyFilter(filter: ListFilter): void {
+    this.filter = filter;
     this.currentPage = 0;
-    this.loadFiles();
-  }
-
-  setSort(descending: boolean): void {
-    this.isDescendingOrder = descending;
-    this.getFilterNameData();
+    this.loavisibleFiles();
   }
 
   handlePageEvent(event: PageEvent): void {
     this.currentPage = event.pageIndex;
     this.pageSize = event.pageSize;
-    this.loadFiles();
+    this.loavisibleFiles();
   }
 
   updateAfterModification(updated: boolean): void {
-    if (updated)
-      this.loadFiles();
+    if (updated) {
+      this.loavisibleFiles();
+    }
   }
 
-  private loadFiles(): void {
+  async restore(file: DataFile): Promise<void> {
+    if (!this.isAdmin || !file.deletedAt || this.restoringId !== null) {
+      return;
+    }
+
+    this.restoringId = file.id;
+
+    if (!await this.confirm.confirm('file', file.name, true)) {
+      this.restoringId = null;
+
+      return;
+    }
+
+    this.files.restoreDataFile(file.id).pipe(finalize(() => this.restoringId = null)).subscribe({
+      next: () => {
+        this.notifications.showSuccess('fileRestored');
+        this.loavisibleFiles();
+      },
+      error: error => this.notifications.showError(apiError(error, 'errorFileRestore'))
+    });
+  }
+
+  loavisibleFiles(): void {
     this.request?.unsubscribe();
+    this.loading = true;
+    this.error = '';
     this.request = this.files.getDataFile({
       page: this.currentPage,
       pageSize: this.pageSize,
-      selectedType: this.selectedType,
-      isDescendingOrder: this.isDescendingOrder,
-      filterNameSearch: this.fileNameSearch.trim()
+      selectedType: this.filter.type,
+      sortBy: this.filter.sortBy ?? 'name',
+      isDescendingOrder: this.filter.descending,
+      filterNameSearch: this.filter.search,
+      deletedOnly: this.isAdmin && (this.filter.deletedOnly ?? false)
     }).subscribe({
       next: result => {
         this.totalCount = result.summary.totalCount;
+
         const lastPage = Math.max(0, result.summary.totalPages - 1);
+
         if (this.currentPage > lastPage) {
           this.currentPage = lastPage;
-          queueMicrotask(() => this.loadFiles());
+          queueMicrotask(() => this.loavisibleFiles());
+
+          return;
         }
-        else {
-          this.dFiles = result.listOfData;
-        }
+
+        this.visibleFiles = result.listOfData;
+        this.loading = false;
       },
-      error: error => this.notifications.showError(apiError(error, 'The files could not be loaded.'))
+      error: error => {
+        this.visibleFiles = [];
+        this.totalCount = 0;
+        this.loading = false;
+        this.error = apiError(error, 'errorFilesLoad');
+      }
     });
   }
 }

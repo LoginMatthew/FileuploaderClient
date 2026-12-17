@@ -1,3 +1,4 @@
-<section class="row" >
-    <button type="button" id="delete" class="btn btn-danger" (click)="delete()" [disabled]="deleting"><i class="bi bi-trash"> Delete</i></button>
-</section>
+<button type="button" class="btn btn-sm btn-outline-danger" (click)="delete()" [disabled]="deleting">
+  @if (deleting) { <app-loading-indicator label="deleting"></app-loading-indicator> }
+  @else { <i class="bi bi-trash" aria-hidden="true"></i> {{ 'remove' | uiText }} }
+</button>

@@ -2,15 +2,33 @@
 
 Angular 22.3 and TypeScript browser client for the [Fileuploader Server](https://github.com/LoginMatthew/FileuploaderServer). It supports sign-in, public and private file sharing, one or multiple uploads, previews, downloads and account management.
 
-## Companion project
+## Companion projects
 
 [Fileuploader Server](https://github.com/LoginMatthew/FileuploaderServer) is the ASP.NET Core 8 Web API that handles sign-in and sessions, enforces roles and file ownership, and provides upload, download and preview endpoints. It stores account and file metadata in MySQL or MariaDB and keeps the file contents on disk.
 
 [Server setup and database initialization](https://github.com/LoginMatthew/FileuploaderServer#start-on-windows)
 
+[Fileuploader React Client](https://github.com/LoginMatthew/FileuploaderClientReact) uses the same API. A file uploaded in Angular was verified by downloading it in React.
+
+## Screenshots
+
+Captured with sample data in a separate test database.
+
+![ Angular Users page in light mode](docs/screenshots/users-light.webp)
+
+- [System settings and audit log in dark mode](docs/screenshots/settings-dark.webp)
+- [Mobile view](docs/screenshots/files-mobile.webp)
+- [File upload and size limit](docs/screenshots/qa-upload-desktop.jpg)
+
+## Languages
+
+The interface is available in English, Hungarian, German, Japanese and French. The translations were prepared with the help of an external translation tool. The translations cover navigation, notifications, validation and API error messages. Browser-native controls follow the browser language.
+
+The [translation catalogs](FileUpLoaderClient/src/app/shared/translations) contain one file per language, including localized error messages. Keep the same keys and placeholders in all five files when adding or updating copy.
+
 ## Start on Windows 10
 
-Use **Node.js 26 LTS** and npm 11. Start the ASP.NET Core API on port 5003 by following the server README first. Open PowerShell in this repository and run:
+Use **Node.js 26** and npm 11. Start the ASP.NET Core API on port 5003 by following the server README first. Open PowerShell in this repository and run:
 
 ```powershell
 node --version
@@ -22,7 +40,7 @@ npm start
 
 Open [http://localhost:4200](http://localhost:4200). The Angular development proxy forwards `/api` to `http://localhost:5003`. Update `FileUpLoaderClient/proxy.conf.json` if the local API uses another port. In a deployed build, route `/api` to the server on the same HTTPS origin.
 
-Use an administrator or User account to upload. Guests can browse and download public files. A private file is visible to the uploader and administrators. Uploads support **25 MiB per file, 100 MiB total and up to 10 files per request**.
+To upload, sign in with an approved User or Administrator account. Public registration requires an email address. An administrator approves the account and can grant upload access. Signed-in Guest accounts can browse and download public files. A private file is visible to the uploader and administrators. Uploads support up to 10 files per request. The upload page shows the current size limits, which an administrator can lower from the defaults of 25 MiB per file and 100 MiB total.
 
 ## Verify
 
@@ -31,7 +49,7 @@ npm run build
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
 
-The production files are under `FileUpLoaderClient/dist/file-up-loader-client/browser`. The headless tests require a local Chrome installation. See the [Angular version compatibility table](https://angular.dev/reference/versions).
+The production files are under `FileUpLoaderClient/dist/file-up-loader-client/browser`. The headless tests use Jasmine and Karma (both MIT) and require a local Chrome installation. See the [Angular version compatibility table](https://angular.dev/reference/versions).
 
 ## Upgrade and fixes
 
@@ -39,33 +57,28 @@ The production files are under `FileUpLoaderClient/dist/file-up-loader-client/br
 - Replaced hardcoded backend addresses with a relative API URL and a local development proxy.
 - Connected file listing, uploads, downloads and previews to the new API. The client requests content by file ID and shows server upload and permission errors.
 - Updated sign-in, session refresh and sign-out for the server's HttpOnly session cookie. The browser sends the access token on authenticated API calls.
+- Added responsive navigation and file cards, shared file and user filters, and a dedicated sign-in screen. Public registration is available when signed out.
+- Restored the user list for authorized accounts. Administrators can approve accounts and view roles. Regular users can see their own role.
+- Added light and dark themes and English, Hungarian, German, Japanese and French across the app, including app messages, API errors, pagination and audit actions. Browser-native controls follow the browser language.
+- The Upload page has modes for one file or multiple files. Use Ctrl when selecting several files on Windows. Optional file name and description are available when one file is selected.
+- Sort the file list by name, uploader, date, type or visibility. Click a column heading to sort the user directory or audit log. Search the audit log by account, action or target.
+- Added loading indicators and toast notifications built with the existing Bootstrap and ng-bootstrap packages. Both use the MIT license. No new notification package is required.
+- File and account deletion uses a confirmation dialog. Administrators can search or filter deleted records and restore them after confirmation. Restored files retain their previous visibility.
+- The profile stores theme, language, display name and optional birth name on the account. The navigation controls apply language and theme immediately. Save the settings in the profile to use them on another device.
+- Added an administrator view for announcements, blocked file extensions, per-file and total upload sizes, hourly and daily upload counts, and audit history.
+- Added browser tests for registration, navigation, user-list permissions, shared filters, profile preferences, delayed admin responses, translated errors and deletion confirmation. HTTP contract tests cover upload metadata, multiple files and download by file ID.
 
 For an existing checkout, use Node.js 26 and run `npm ci` in the inner `FileUpLoaderClient` directory. Start the upgraded API before starting Angular.
 
 ## Roadmap
 
-### Angular fixes and interface
-
-- Modernize the interface for mobile and desktop, including the layout, controls and file filters.
-- Hide the public **Register** link after sign-in. Keep any administrator account-creation controls in the user management area.
-- Restore the user list for roles allowed to see it. Show regular users their own role and reserve other users' roles for authorized administrators.
-- Add a dedicated sign-in view with its own icon.
-- Add a light and dark theme and a language switcher for English, Hungarian, German, Japanese and French. The client will own UI translations. The API can store the selected language and theme if preferences need to follow the account across devices.
-- Add profile settings for display name, language and theme. Consider an optional birth name depending on the profile requirements.
-- Consider user-defined labels for uploaded files as an optional extension.
-
-### Refactoring and verification
-
-- Separate sign-in, files, users and administration into feature areas. Reuse shared components, filtering controls and query models.
-- Keep role checks on the server and use client-side checks to guide navigation and show available actions.
-- Add a separate React + TypeScript client against the same API. Demonstrate interchangeability by uploading a file in Angular and finding and downloading it in React. The first React version will cover sign-in, the file list, upload and download.
-- Extend the existing tests with scenarios for registration visibility, role-based user lists, filters, language and theme preferences, and the upload and download flow across clients.
+- Consider user-defined file labels as an optional later extension.
 
 ### Final milestone
 
-After the refactoring, feature work, React client and tests are complete, verify both clients against the server upgraded to .NET 10.
+After completing the remaining improvements, upgrade the server to .NET 10 and verify both clients against the upgraded API.
 
-See the [server roadmap](https://github.com/LoginMatthew/FileuploaderServer#roadmap) for account approval, audit logs, administrator settings and backend tests.
+See the [server roadmap](https://github.com/LoginMatthew/FileuploaderServer#roadmap) for optional email confirmation and the API roadmap.
 
 ## Copyright and usage
 

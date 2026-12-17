@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthenticationService } from 'src/app/services/authentication.service';
@@ -9,6 +9,7 @@ import { apiError } from 'src/app/services/api-error';
 @Component({
   selector: 'app-login',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
@@ -32,14 +33,15 @@ export class LoginComponent {
     this.auth.login(this.user).subscribe({
       next: () => {
         this.signingIn = false;
-        this.notifications.showInfo('Logged in.');
+        this.notifications.showSuccess('signedIn');
         void this.router.navigate(['/home']);
       },
       error: error => {
         this.signingIn = false;
         this.invalidLogin = true;
-        this.errorMessage = apiError(error, 'Sign-in failed.');
+        this.errorMessage = apiError(error, 'errorSignIn');
         this.showError = true;
+        this.notifications.showError(this.errorMessage);
       }
     });
   }

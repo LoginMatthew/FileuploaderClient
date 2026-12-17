@@ -1,74 +1,90 @@
+<section class="surface" [attr.aria-busy]="loading">
+  <header class="page-heading">
+    <h1>{{ 'users' | uiText }} <small class="text-body-secondary fs-6">({{ totalCount }})</small></h1>
+    @if (isAdmin) {
+      <a routerLink="/admin/accounts/new" class="btn btn-outline-primary">
+        <i class="bi bi-person-plus" aria-hidden="true"></i> {{ 'createAccount' | uiText }}
+      </a>
+    }
+  </header>
+  <app-list-filter searchLabel="searchUsers" [options]="isAdmin ? roleFilters : noRoleFilters" [allowDeleted]="isAdmin" [showSort]="false"
+    (filterChanged)="applyFilter($event)"></app-list-filter>
 
-<section class="container-fluid  my-auto">
-    <section class="row my-1">
-      <section class="col">
-            <section class="dropdown float-start">
-              <button class="btn btn-secondary dropdown-toggle" type="button" id="dropDownFilterMenu" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="bi bi-filter"> {{filterName}} <label>({{totalCount}}) </label></i>
-              </button>
-              <section class="dropdown-menu" aria-labelledby="dropDownFilterMenu">
-                <a (click)="getAllData()" class="dropdown-item" style="cursor: pointer;"><i class="bi bi-people-fill"> All Users</i></a>
-                <a (click)="getFilterTypeUser('Guest')" class="dropdown-item" style="cursor: pointer;"><i class="bi bi-people-fill" style="cursor: pointer;"> Guests</i></a>
-                <a (click)="getFilterTypeUser('User')" class="dropdown-item" style="cursor: pointer;"><i class="bi bi-people-fill" style="cursor: pointer;"> Users</i></a>
-                <a (click)="getFilterTypeUser('Administrator')" class="dropdown-item" style="cursor: pointer;"><i class="bi bi-people-fill" style="cursor: pointer;" *ngIf="isAdmin"> Admins</i></a>
-              </section>
-            </section>
-            <section class="float-start">
-              <button class="btn btn-secondary float-start" *ngIf="!isDescendingOrder" (click)="setSort(true)" data-bs-toggle="tooltip" data-bs-placement="top" title="Descending order"><i class="bi bi-sort-down"></i></button>
-              <button class="btn btn-secondary float-start" *ngIf="isDescendingOrder" (click)="setSort(false)" data-bs-toggle="tooltip" data-bs-placement="top" title="Increase order"><i class="bi bi-sort-up-alt"></i></button>
-            </section>
-      </section>      
-      <section class="col float-right" >
-        <section class="input-group rounded" data-bs-toggle="tooltip" data-bs-placement="top" title="Search user(s) by name">
-          <input type="text" id="search" class="form-control"  name="search"  placeholder="Search user(s) by Name" [(ngModel)]="userNameSearch" (keyup.enter)="getFilterNameData()" >
-          <button class="btn btn-outline-primary" (click)="getFilterNameData()" ><i class="bi bi-search"></i></button>       
-        </section>
-      </section>
-    </section>
-    <section class="row my-3" *ngIf="users.length==0">
-      <section class="col">
-        <h4 style="text-align: center;">No Data . . . </h4>
-      </section>  
-    </section>
-    <section class="row" >      
-    <table  mat-table [dataSource]="users"  class="mat-elevation-z8" style="margin-bottom: 15rem;"  *ngIf="users.length >0" matSort>
-      <ng-container matColumnDef="UserName">
-        <th mat-header-cell *matHeaderCellDef> User Name </th>
-        <td mat-cell *matCellDef="let user" class="col align-middle"> 
-            {{user.userName}}
-          </td>        
-      </ng-container>  
-      <ng-container matColumnDef="Roles">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Roles </th>
-        <td mat-cell *matCellDef="let user">
-            <section class="col">
-              {{user.roles}}
-            </section>
-           </td>
-      </ng-container>  
-      <ng-container matColumnDef="options">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Options </th>
-        <td mat-cell *matCellDef="let user">
-            <button class="btn btn-outline-primary" type="button" id="dropDownFilterMenu" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <i class="bi bi-three-dots" data-bs-toggle="tooltip" data-bs-placement="top" title="Options"></i>
-            </button>
-            <section class="dropdown-menu" aria-labelledby="dropDownFilterMenu">
-              <section class="dropdown-item">
-                <section class="row">
-                  <button [disabled]="!canDelete(user)" type="button" id="delete" class="btn btn-danger" (click)="deleteUser(user)">
-                    <i class="bi bi-trash"> Delete</i>
-                  </button>
-                </section>                                  
-              </section>  
-              <app-modal-edit-user class="dropdown-item" [inputUser]="user" (isUserModified)="updateAfterModification($event)"></app-modal-edit-user>
-            </section>
-        </td>
-      </ng-container>  
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;">
-      </tr>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr>
+        <th appSortHeader label="userName" [active]="sortBy === 'name'" [descending]="descending"
+          (sortRequested)="changeSort('name')"></th>
+        @if (isAdmin) {
+          <th appSortHeader label="role" [active]="sortBy === 'role'" [descending]="descending"
+            (sortRequested)="changeSort('role')"></th>
+          <th appSortHeader label="status" [active]="sortBy === 'status'" [descending]="descending"
+            (sortRequested)="changeSort('status')"></th>
+          <th appSortHeader label="updatedAt" [active]="sortBy === 'updated'" [descending]="descending"
+            (sortRequested)="changeSort('updated')"></th>
+          <th scope="col">{{ 'actions' | uiText }}</th>
+        } @else {
+          <th scope="col">{{ 'role' | uiText }}</th>
+        }
+      </tr></thead>
+      <tbody class="table-group-divider">
+        @if (loading) {
+          <tr><td [attr.colspan]="isAdmin ? 5 : 2"><app-loading-indicator></app-loading-indicator></td></tr>
+        } @else if (error) {
+          <tr><td [attr.colspan]="isAdmin ? 5 : 2">
+            <p class="alert alert-danger" role="alert">{{ error | uiText }}</p>
+            <button type="button" class="btn btn-outline-secondary" (click)="loadUsers()">{{ 'retry' | uiText }}</button>
+          </td></tr>
+        } @else if (users.length === 0) {
+          <tr><td [attr.colspan]="isAdmin ? 5 : 2" class="text-body-secondary">{{ 'noResults' | uiText }}</td></tr>
+        } @else {
+          @for (user of users; track user.id) {
+            <tr>
+              <th scope="row">
+                {{ user.displayName || user.userName }}
+                @if (user.displayName) { <small class="d-block fw-normal text-body-secondary">{{ user.userName }}</small> }
+                @if (isAdmin && user.createdAt) {
+                  <small class="d-block fw-normal text-body-secondary">{{ 'createdAt' | uiText }} {{ user.createdAt | uiDate }} UTC</small>
+                }
+              </th>
+              <td>{{ user.roles === 'User' ? ('member' | uiText) : ((user.roles?.toLowerCase() || '—') | uiText) }}</td>
+              @if (isAdmin) {
+                <td>
+                  @if (user.deletedAt) {
+                    <span class="badge text-bg-secondary">{{ 'deletedAt' | uiText }}</span>
+                    <small class="d-block">{{ user.deletedAt | uiDate }} UTC</small>
+                  } @else {
+                    <span class="badge" [class.text-bg-warning]="user.isApproved === false"
+                      [class.text-bg-success]="user.isApproved">{{ (user.isApproved ? 'approved' : 'pending') | uiText }}</span>
+                  }
+                </td>
+                <td>{{ user.updatedAt ? (user.updatedAt | uiDate) + ' UTC' : '—' }}</td>
+                <td>
+                  <div class="d-flex gap-2 flex-wrap align-items-center">
+                    @if (user.deletedAt) {
+                      <button type="button" class="btn btn-sm btn-outline-primary" [disabled]="workingOn !== null"
+                        (click)="changeDeletion(user, true)">{{ 'restore' | uiText }}</button>
+                    } @else {
+                      @if (user.isApproved === false) {
+                        <button type="button" class="btn btn-sm btn-outline-success" [disabled]="workingOn !== null"
+                          (click)="approve(user)">{{ 'approve' | uiText }}</button>
+                      }
+                      <app-modal-edit-user [inputUser]="user" (isUserModified)="updateAfterModification($event)"></app-modal-edit-user>
+                      @if (canDelete(user)) {
+                        <button type="button" class="btn btn-sm btn-outline-danger" [disabled]="workingOn !== null"
+                          (click)="changeDeletion(user)">{{ 'remove' | uiText }}</button>
+                      }
+                    }
+                    @if (workingOn === user.id) { <app-loading-indicator></app-loading-indicator> }
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
     </table>
-    <mat-paginator style="margin-bottom: 2.5rem;" class="fixed-bottom" [length]="totalCount" [pageIndex]="currentPage" [pageSize]="pageSize" [pageSizeOptions]="[10, 15, 30, 60]" (page)="handlePageEvent($event)">
-    </mat-paginator>
-    </section>
-  </section>
+  </div>
+  <mat-paginator [length]="totalCount" [pageIndex]="currentPage" [pageSize]="pageSize"
+    [pageSizeOptions]="[10, 15, 30, 60]" (page)="handlePageEvent($event)"></mat-paginator>
+</section>

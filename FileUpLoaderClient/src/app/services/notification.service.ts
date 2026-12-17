@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 interface Notification {
   id: number;
@@ -10,19 +9,20 @@ interface Notification {
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
-  private readonly state = new BehaviorSubject<Notification[]>([]);
+  private readonly state = signal<Notification[]>([]);
   private nextId = 0;
-  readonly messages = this.state.asObservable();
+  readonly messages = this.state.asReadonly();
 
-  showSuccess(message: string): void { this.show(message, 'Success', 'success'); }
-  showError(message: string): void { this.show(message, 'Error', 'danger'); }
-  showInfo(message: string): void { this.show(message, 'Info', 'info'); }
+  showSuccess(message: string): void { this.show(message, 'operationSuccess', 'success'); }
+  showError(message: string): void { this.show(message, 'operationError', 'danger'); }
+  showInfo(message: string): void { this.show(message, 'operationInfo', 'info'); }
 
   dismiss(id: number): void {
-    this.state.next(this.state.value.filter(message => message.id !== id));
+    this.state.update(messages => messages.filter(message => message.id !== id));
   }
 
   private show(message: string, title: string, style: Notification['style']): void {
-    this.state.next([...this.state.value.slice(-3), { id: ++this.nextId, message, title, style }]);
+    const notice = { id: ++this.nextId, message, title, style };
+    this.state.update(messages => [...messages.slice(-3), notice]);
   }
 }

@@ -1,8 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { MultipleFileUploadComponent } from './components/multiple-file-upload/multiple-file-upload.component';
 import { ShowAllFileComponent } from './components/show-all-file/show-all-file.component';
-import { FileDataCreaterComponent } from './components/file-data-creater/file-data-creater.component';
 import { LoginComponent } from './components/login/login.component';
 import { HomeComponent } from './components/home/home.component';
 import { AuthGuard } from './services/guards/auth.guard';
@@ -13,13 +11,26 @@ import { RegisterComponent } from './components/register/register.component';
 import { UserListComponent } from './components/user-list/user-list.component';
 import { AboutComponent } from './components/about/about.component';
 
+import { guestGuard } from './services/guards/guest.guard';
+import { adminGuard } from './services/guards/admin.guard';
+import { ProfileComponent } from './components/profile/profile.component';
+import { AdminComponent } from './components/admin/admin.component';
+
 const routes: Routes = [
-  {path: "multiplefileupload", component:MultipleFileUploadComponent, canActivate: [AuthGuard, UserGuard]},
-  {path: "fileDataToUpload", component:FileDataCreaterComponent, canActivate: [AuthGuard, UserGuard]},
+  {
+    path: 'upload',
+    loadComponent: () => import('./components/file-upload/file-upload.component').then(module => module.FileUploadComponent),
+    canActivate: [AuthGuard, UserGuard]
+  },
+  { path: 'fileDataToUpload', redirectTo: 'upload', pathMatch: 'full' },
+  { path: 'multiplefileupload', redirectTo: 'upload?mode=multiple', pathMatch: 'full' },
   {path: "showAllData", component:ShowAllFileComponent, canActivate:[AuthGuard]},
   {path: "showUser", component:UserListComponent, canActivate:[AuthGuard]},
-  {path: "login", component:LoginComponent},
-  {path: "register", component:RegisterComponent},
+  {path: "login", component:LoginComponent, canActivate: [guestGuard]},
+  {path: "register", component:RegisterComponent, canActivate: [guestGuard]},
+  {path: "profile", component:ProfileComponent, canActivate: [AuthGuard]},
+  {path: "admin/accounts/new", component:RegisterComponent, canActivate: [adminGuard], data: { admin: true }},
+  {path: "admin", component:AdminComponent, canActivate: [adminGuard]},
   {path: "about", component:AboutComponent, canActivate: [AuthGuard]},
   {path: '404', component:NotfoundComponent},
   {path: "home", component:HomeComponent, canActivate: [AuthGuard]},

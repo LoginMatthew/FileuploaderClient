@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, TemplateRef } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { DataFile } from 'src/app/interfaces/datafile.model';
 import { FileDataService } from 'src/app/services/file-data.service';
@@ -8,6 +8,7 @@ import { apiError } from 'src/app/services/api-error';
 @Component({
   selector: 'app-modal-file-data-edit',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './modal-file-data-edit.component.html',
   styleUrls: ['./modal-file-data-edit.component.css']
 })
@@ -34,12 +35,12 @@ export class ModalFileDataEditComponent {
       next: () => {
         this.saving = false;
         this.modal?.close();
-        this.notifications.showSuccess('File details updated.');
+        this.notifications.showSuccess('fileEdited');
         this.isDataModified.emit(true);
       },
       error: error => {
         this.saving = false;
-        this.notifications.showError(apiError(error, 'The file could not be updated.'));
+        this.notifications.showError(apiError(error, 'fileEditFailed'));
       }
     });
   }

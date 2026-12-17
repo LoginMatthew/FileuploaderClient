@@ -1,18 +1,100 @@
+<header class="overview-hero d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-4 mb-4">
+  <div>
+    <h1 class="overview-title mb-3">{{ 'workspaceOverview' | uiText }}</h1>
+    <div class="d-flex flex-wrap gap-2">
+      @if (auth.isUser()) {
+        <a class="btn btn-light" routerLink="/upload">
+          <i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>{{ 'upload' | uiText }}
+        </a>
+        <a class="btn btn-outline-light" routerLink="/showAllData">
+          <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>{{ 'browseFiles' | uiText }}
+        </a>
+      } @else {
+        <a class="btn btn-light" routerLink="/showAllData">
+          <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>{{ 'browseFiles' | uiText }}
+        </a>
+      }
+    </div>
+  </div>
 
-<section class="container" style="margin-bottom: 3rem;">
-  <section class="col">
-    <section class="row">
-      <header class="col d-flex justify-content-center mt-3" style="color:blue;">
-        <h1>Welcome to the File Uploader page</h1>
-      </header>      
-    </section>
-    <section class="row d-flex justify-content-center mt-5">
-        <button [routerLink]="'/multiplefileupload'" class="btn btn-info"><i class="bi bi-files"> Multiple Files Upload</i></button>
-        <button [routerLink]="'/fileDataToUpload'" class="btn btn-info"><i class="bi bi-file-plus"> Single File Upload</i></button>
-        <button [routerLink]="'/showAllData'" class="btn btn-info"><i class="bi bi-database"> UpLoaded data</i></button>
-        <button [routerLink]="'/showUser'" class="btn btn-info"><i class="bi bi-people"> Show Users</i></button>
-        <button [routerLink]="'/register'" class="btn btn-info"><i class="bi bi-person-plus"> Register new user</i></button>
-        <button [routerLink]="'/about'" class="btn btn-info"><i class="bi bi-info-circle"> About</i></button>
-    </section>
+  <div class="overview-count d-flex align-items-center gap-3">
+    <i class="bi bi-folder2-open overview-count-icon" aria-hidden="true"></i>
+    <div>
+      <div class="overview-count-value">
+        @if (recent(); as result) { {{ result.summary.totalCount | number }} }
+        @else if (loading()) { <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> }
+        @else { <span aria-hidden="true">—</span> }
+      </div>
+      <span>{{ 'accessibleFiles' | uiText }}</span>
+    </div>
+  </div>
+</header>
+
+<div class="row g-4 align-items-start">
+  <section class="col-lg-8" aria-labelledby="recent-files-heading" [attr.aria-busy]="loading()">
+    <div class="surface">
+      <header class="page-heading">
+        <h2 class="h5 mb-0" id="recent-files-heading">{{ 'recentFiles' | uiText }}</h2>
+      </header>
+
+      @if (loading()) {
+        <app-loading-indicator></app-loading-indicator>
+      } @else if (error()) {
+        <p class="alert alert-danger" role="alert">{{ error() | uiText }}</p>
+        <button type="button" class="btn btn-outline-secondary" (click)="loadRecentFiles()">{{ 'retry' | uiText }}</button>
+      } @else if (recent(); as result) {
+        @if (result.listOfData.length === 0) {
+          <p class="text-body-secondary mb-0">{{ 'noAccessibleFiles' | uiText }}</p>
+        } @else {
+          <ul class="list-unstyled mb-0 recent-files">
+            @for (file of result.listOfData; track file.id) {
+              <li class="recent-file">
+                <i class="bi overview-file-icon" [ngClass]="fileIcon(file.fileType)" aria-hidden="true"></i>
+                <div class="recent-file-text">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-semibold text-break">{{ file.name }}</span>
+                    @if (file.isPrivate) {
+                      <span class="badge text-bg-secondary">{{ 'private' | uiText }}</span>
+                    }
+                  </div>
+                  @if (file.uploader || file.creationDate) {
+                    <div class="text-body-secondary small d-flex flex-wrap column-gap-3">
+                      @if (file.uploader) { <span class="text-break">{{ file.uploader }}</span> }
+                      @if (file.creationDate) { <time [attr.datetime]="file.creationDate">{{ file.creationDate | uiDate }} UTC</time> }
+                    </div>
+                  }
+                </div>
+                <app-download [nameOfButton]="'download' | uiText" [fileId]="file.id" [fileName]="file.downloadName"></app-download>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
   </section>
-</section>
+
+  <section class="col-lg-4" aria-labelledby="quick-links-heading">
+    <div class="surface">
+      <h2 class="h5 mb-3" id="quick-links-heading">{{ 'quickLinks' | uiText }}</h2>
+      <div class="overview-links d-grid gap-2">
+        <a routerLink="/profile">
+          <i class="bi bi-person-circle overview-file-icon" aria-hidden="true"></i>
+          <span>{{ 'profile' | uiText }}</span>
+          <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+        </a>
+        <a routerLink="/showUser">
+          <i class="bi bi-people overview-file-icon" aria-hidden="true"></i>
+          <span>{{ 'users' | uiText }}</span>
+          <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+        </a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin">
+            <i class="bi bi-sliders overview-file-icon" aria-hidden="true"></i>
+            <span>{{ 'settings' | uiText }}</span>
+            <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnDestroy, TemplateRef } from '@angular/core';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription, take } from 'rxjs';
 import { FileService } from 'src/app/services/file.service';
@@ -6,6 +6,7 @@ import { FileService } from 'src/app/services/file.service';
 @Component({
   selector: 'app-modal-video',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './modal-video.component.html',
   styleUrls: ['./modal-video.component.css']
 })

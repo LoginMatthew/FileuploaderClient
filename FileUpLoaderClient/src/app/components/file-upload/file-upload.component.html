@@ -1,0 +1,81 @@
+<section class="surface mx-auto" style="max-width: 42rem">
+  <header class="page-heading"><h1>{{ 'upload' | uiText }}</h1></header>
+  <form (ngSubmit)="upload(picker)" class="vstack gap-3" [attr.aria-busy]="uploading">
+    <fieldset [disabled]="uploading">
+      <legend class="fs-6 fw-semibold">{{ 'uploadMode' | uiText }}</legend>
+      <div class="d-flex flex-wrap gap-3">
+        <label class="form-check">
+          <input class="form-check-input" type="radio" name="uploadMode" [checked]="!multiple"
+            (change)="setMode(false, picker)">
+          {{ 'singleUpload' | uiText }}
+        </label>
+        <label class="form-check">
+          <input class="form-check-input" type="radio" name="uploadMode" [checked]="multiple"
+            (change)="setMode(true, picker)">
+          {{ 'multipleUpload' | uiText }}
+        </label>
+      </div>
+    </fieldset>
+    <label>
+      {{ (multiple ? 'filesInput' : 'fileInput') | uiText }}
+      <input #picker class="form-control" type="file" [multiple]="multiple" (change)="selectFiles(picker)"
+        [disabled]="uploading" aria-describedby="upload-limits upload-picker-help">
+    </label>
+    <div class="form-text m-0">
+      <div class="mb-1" id="upload-limits">
+        @if (limitsLoading()) {
+          <app-loading-indicator></app-loading-indicator>
+        } @else if (limitsError()) {
+          <p class="text-body-secondary mb-0">{{ limitsError() | uiText }}</p>
+        } @else {
+          <div>{{ 'maxFileSize' | uiText }}: {{ sizeLimits().maxFileSizeMiB | number }} MiB</div>
+          @if (multiple) {
+            <div>{{ 'maxBatchSize' | uiText }}: {{ sizeLimits().maxBatchSizeMiB | number }} MiB</div>
+            <div>{{ 'maxUploadFiles' | uiText }}: {{ maxFileCount }}</div>
+          }
+        }
+      </div>
+      <p class="mb-0" id="upload-picker-help">
+        @if (multiple) { {{ 'multiSelectHelp' | uiText }} }
+      </p>
+    </div>
+    @if (files.length) {
+      <ul class="list-group">
+        @for (file of files; track $index) {
+          <li class="list-group-item d-flex justify-content-between gap-3">
+            <span class="text-break">{{ file.name }}</span><small class="text-nowrap">{{ file.size | number }} B</small>
+          </li>
+        }
+      </ul>
+    }
+    @if (files.length === 1) {
+      @if (preview) {
+        <img class="img-thumbnail align-self-start" style="max-height: 12rem" [src]="preview" [alt]="files[0].name">
+      }
+      <label>
+        {{ 'name' | uiText }}
+        <input type="text" class="form-control" name="name" maxlength="255" [(ngModel)]="details.name" [disabled]="uploading">
+      </label>
+      <label>
+        {{ 'description' | uiText }}
+        <textarea class="form-control" name="description" rows="3" maxlength="2000"
+          [(ngModel)]="details.description" [disabled]="uploading"></textarea>
+      </label>
+    }
+    <label class="form-check">
+      <input class="form-check-input" type="checkbox" name="privateContent" [(ngModel)]="isPrivate"
+        [disabled]="uploading" aria-describedby="upload-private-help">
+      {{ 'private' | uiText }}
+    </label>
+    <p class="form-text m-0" id="upload-private-help">{{ 'privateHelp' | uiText }}</p>
+    @if (error) { <p class="alert alert-danger mb-0" role="alert">{{ error | uiText }}</p> }
+    <button class="btn btn-primary align-self-start" type="submit" [disabled]="!canUpload">
+      @if (uploading) { <app-loading-indicator label="uploading"></app-loading-indicator> }
+      @else { <i class="bi bi-cloud-upload" aria-hidden="true"></i> {{ 'upload' | uiText }} }
+    </button>
+    @if (uploaded) {
+      <p class="alert alert-success mb-0" role="status">{{ 'uploaded' | uiText }}</p>
+      <a routerLink="/showAllData" class="btn btn-outline-secondary align-self-start">{{ 'files' | uiText }}</a>
+    }
+  </form>
+</section>

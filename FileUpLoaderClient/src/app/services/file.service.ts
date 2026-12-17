@@ -1,12 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { timeout } from 'rxjs';
 import { DataFile } from '../interfaces/datafile.model';
-
-export const uploadLimits = {
-  fileBytes: 25 * 1024 * 1024,
-  batchBytes: 100 * 1024 * 1024,
-  fileCount: 10
-};
+import { UploadSizeLimits } from '../interfaces/upload-size-limits';
 
 @Injectable({ providedIn: 'root' })
 export class FileService {
@@ -37,17 +33,7 @@ export class FileService {
     });
   }
 
-  static validateUpload(files: readonly File[]): string | undefined {
-    if (files.length === 0)
-      return 'Choose at least one file.';
-
-    if (files.some(file => file.size === 0))
-      return 'Empty files cannot be uploaded.';
-
-    if (files.length > uploadLimits.fileCount || files.some(file => file.size > uploadLimits.fileBytes)
-      || files.reduce((sum, file) => sum + file.size, 0) > uploadLimits.batchBytes)
-      return 'Maximum 10 files, 25 MiB per file and 100 MiB per upload.';
-
-    return undefined;
+  getSizeLimits() {
+    return this.http.get<UploadSizeLimits>('/api/System/upload-limits').pipe(timeout({ first: 15000 }));
   }
 }

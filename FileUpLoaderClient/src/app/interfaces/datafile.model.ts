@@ -8,4 +8,6 @@ export interface DataFile {
   isPrivate: boolean;
   downloadName: string;
   canManage: boolean;
+  updatedAt?: string | null;
+  deletedAt?: string | null;
 }

@@ -1,0 +1,48 @@
+<section class="surface mb-4">
+  <header class="page-heading"><h1>{{ 'settings' | uiText }}</h1></header>
+  @if (settingsError) { <p class="alert alert-danger" role="alert">{{ settingsError | uiText }}</p> }
+  @if (settingsLoading) { <app-loading-indicator></app-loading-indicator> }
+  @if (!settingsReady && settingsError) {
+    <button type="button" class="btn btn-outline-secondary" (click)="loadSettings()">{{ 'retry' | uiText }}</button>
+  }
+  @if (settingsReady) {
+    @if (settingsUpdatedAt) {
+      <p class="text-body-secondary">{{ 'updatedAt' | uiText }} {{ settingsUpdatedAt | uiDate }} UTC</p>
+    }
+    <form class="row g-3" [formGroup]="form" (ngSubmit)="save()">
+      <label class="col-12">{{ 'announcement' | uiText }}
+        <textarea class="form-control" formControlName="announcement" rows="2" maxlength="500"></textarea>
+      </label>
+      <label class="col-12">{{ 'blockedExtensions' | uiText }}
+        <input class="form-control" formControlName="blockedExtensions" maxlength="500" placeholder="exe, bat, zip">
+      </label>
+      <label class="col-sm-6">{{ 'hourly' | uiText }}
+        <input class="form-control" formControlName="hourlyUploadLimit" type="number" min="0" max="100000" step="1">
+      </label>
+      <label class="col-sm-6">{{ 'daily' | uiText }}
+        <input class="form-control" formControlName="dailyUploadLimit" type="number" min="0" max="100000" step="1">
+      </label>
+      <p class="col-12 text-body-secondary mb-0">{{ 'unlimited' | uiText }}</p>
+      <label class="col-sm-6">{{ 'maxFileSize' | uiText }} (MiB)
+        <input class="form-control" formControlName="maxFileSizeMiB" type="number" min="1"
+          [max]="uploadSizeCaps.maxFileSizeMiB" step="1">
+        <small class="form-text">1–{{ uploadSizeCaps.maxFileSizeMiB }} MiB</small>
+      </label>
+      <label class="col-sm-6">{{ 'maxBatchSize' | uiText }} (MiB)
+        <input class="form-control" formControlName="maxBatchSizeMiB" type="number" min="1"
+          [max]="uploadSizeCaps.maxBatchSizeMiB" step="1">
+        <small class="form-text">1–{{ uploadSizeCaps.maxBatchSizeMiB }} MiB</small>
+      </label>
+      @if (form.hasError('uploadLimitOrder')) {
+        <p class="col-12 text-danger mb-0" role="alert">{{ 'errorUploadLimitOrder' | uiText }}</p>
+      }
+      <div class="col-12 d-flex align-items-center gap-3">
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          @if (saving) { <app-loading-indicator label="saving"></app-loading-indicator> }
+          @else { {{ 'save' | uiText }} }
+        </button>
+      </div>
+    </form>
+  }
+</section>
+<app-audit-log></app-audit-log>

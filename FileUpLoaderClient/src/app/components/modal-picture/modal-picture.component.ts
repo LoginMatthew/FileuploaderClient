@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnDestroy, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, TemplateRef } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Subscription } from 'rxjs';
 import { FileService } from 'src/app/services/file.service';
@@ -6,6 +6,7 @@ import { FileService } from 'src/app/services/file.service';
 @Component({
   selector: 'app-modal-picture',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './modal-picture.component.html',
   styleUrls: ['./modal-picture.component.css']
 })

@@ -1,0 +1,40 @@
+<section class="surface mx-auto" style="max-width: 46rem">
+  <header class="page-heading"><h1>{{ 'profile' | uiText }}</h1></header>
+  @if (loading) { <app-loading-indicator></app-loading-indicator> }
+  @if (error) { <p class="alert alert-danger" role="alert">{{ error | uiText }}</p> }
+  @if (profile; as account) {
+    <dl class="row">
+      <dt class="col-sm-4">{{ 'userName' | uiText }}</dt><dd class="col-sm-8">{{ account.userName }}</dd>
+      <dt class="col-sm-4">{{ 'role' | uiText }}</dt>
+      <dd class="col-sm-8">{{ (account.role === 'User' ? 'member' : account.role.toLowerCase()) | uiText }}</dd>
+      @if (account.email) {
+        <dt class="col-sm-4">{{ 'email' | uiText }}</dt><dd class="col-sm-8 text-break">{{ account.email }}</dd>
+      }
+    </dl>
+    <form [formGroup]="form" (ngSubmit)="save()" class="row g-3">
+      <label class="col-md-6">{{ 'displayName' | uiText }}
+        <input type="text" class="form-control" formControlName="displayName" maxlength="100">
+      </label>
+      <label class="col-md-6">{{ 'birthName' | uiText }}
+        <input type="text" class="form-control" formControlName="birthName" maxlength="100">
+      </label>
+      <label class="col-md-6">{{ 'language' | uiText }}
+        <select class="form-select" formControlName="language">
+          @for (option of languages; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+        </select>
+      </label>
+      <label class="col-md-6">{{ 'theme' | uiText }}
+        <select class="form-select" formControlName="theme">
+          <option value="light">{{ 'light' | uiText }}</option><option value="dark">{{ 'dark' | uiText }}</option>
+        </select>
+      </label>
+      <div class="col-12 d-flex align-items-center gap-3">
+        <button type="submit" class="btn btn-primary" [disabled]="saving || form.invalid">
+          @if (saving) { <app-loading-indicator label="saving"></app-loading-indicator> }
+          @else { {{ 'save' | uiText }} }
+        </button>
+        @if (saved) { <span role="status" class="text-success">{{ 'saved' | uiText }}</span> }
+      </div>
+    </form>
+  }
+</section>

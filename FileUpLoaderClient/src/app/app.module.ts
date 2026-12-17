@@ -1,22 +1,20 @@
-import { NgModule } from '@angular/core';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './services/auth.interceptor';
-import { MultipleFileUploadComponent } from './components/multiple-file-upload/multiple-file-upload.component';
 import { DownloadComponent } from './components/download/download.component';
 import { NgbModule, NgbToastModule } from '@ng-bootstrap/ng-bootstrap';
 import { ShowAllFileComponent } from './components/show-all-file/show-all-file.component';
 import { ModalPictureComponent } from './components/modal-picture/modal-picture.component';
 import { DeleteFileComponent } from './components/delete-file/delete-file.component';
-import { FileDataCreaterComponent } from './components/file-data-creater/file-data-creater.component';
 import { ModalVideoComponent } from './components/modal-video/modal-video.component';
 import { ModalFileDataEditComponent } from './components/modal-file-data-edit/modal-file-data-edit.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginatorIntl, MatPaginatorModule } from '@angular/material/paginator';
 import { LoginComponent } from './components/login/login.component';
 import { HomeComponent } from './components/home/home.component';
 import { NotfoundComponent } from './components/notfound/notfound.component';
@@ -32,16 +30,28 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCardModule } from '@angular/material/card';
 import { AboutComponent } from './components/about/about.component';
 
+import { UiTextPipe } from './shared/ui-text.pipe';
+import { SortHeaderComponent } from './shared/sort-header.component';
+import { LoadingIndicatorComponent } from './shared/loading-indicator.component';
+import { UiDatePipe } from './shared/ui-date.pipe';
+import { LocalizedPaginator } from './shared/localized-paginator';
+import { ListFilterComponent } from './shared/list-filter/list-filter.component';
+import { ProfileComponent } from './components/profile/profile.component';
+import { AdminComponent } from './components/admin/admin.component';
+import { AuditLogComponent } from './components/admin/audit-log.component';
+
 @NgModule({
   declarations: [
     AppComponent,
+    ListFilterComponent,
+    ProfileComponent,
+    AdminComponent,
+    AuditLogComponent,
     NotificationCenterComponent,
-    MultipleFileUploadComponent,
     DownloadComponent,
     ShowAllFileComponent,
     ModalPictureComponent,
     DeleteFileComponent,
-    FileDataCreaterComponent,
     ModalVideoComponent,
     ModalFileDataEditComponent,
     LoginComponent,
@@ -56,6 +66,10 @@ import { AboutComponent } from './components/about/about.component';
   ],
   imports: [
     BrowserModule,
+    UiTextPipe,
+    SortHeaderComponent,
+    LoadingIndicatorComponent,
+    UiDatePipe,
     AppRoutingModule,    
     FormsModule,
     NgbModule,
@@ -69,7 +83,8 @@ import { AboutComponent } from './components/about/about.component';
     MatCardModule,
 
   ],
-  providers: [provideHttpClient(withInterceptors([authInterceptor]))],
+  providers: [provideZoneChangeDetection(), provideHttpClient(withInterceptors([authInterceptor])),
+    { provide: MatPaginatorIntl, useClass: LocalizedPaginator }],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

@@ -1,13 +1,13 @@
-<section class="col my-2 mx-2" *ngIf="imgSrcURL">
-  <button type="button" class="btn p-0" (click)="open(popupmodal)" [title]="'Preview ' + nameOfPicture">
-    <img [src]="imgSrcURL" [alt]="nameOfPicture" style="max-height: 200px; max-width: 200px;">
+<section class="mt-3" *ngIf="imgSrcURL">
+  <button type="button" class="btn p-0" (click)="open(popupmodal)" [title]="('preview' | uiText) + ' '+ nameOfPicture">
+    <img [src]="imgSrcURL" [alt]="nameOfPicture" style="max-height: 200px; max-width: min(100%, 200px);">
   </button>
 </section>
 
 <ng-template #popupmodal let-modal>
   <section class="modal-header">
     <h4 id="picture-title">{{nameOfPicture}}</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <button type="button" class="btn-close" [attr.aria-label]="'close' | uiText" (click)="modal.dismiss()"></button>
   </section>
   <section class="modal-body">
     <img class="img-fluid mx-auto d-block" [src]="imgSrcURL" [alt]="nameOfPicture">

@@ -4,6 +4,8 @@ export interface PageRequest {
   selectedType: string;
   isDescendingOrder: boolean;
   filterNameSearch: string;
+  deletedOnly?: boolean;
+  sortBy?: string;
 }
 
 export interface PageResult<T> {

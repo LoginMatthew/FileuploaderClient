@@ -1,0 +1,46 @@
+<form class="filter-bar mb-3" (ngSubmit)="apply()">
+  <label class="filter-search">
+    <span>{{ searchLabel | uiText }}</span>
+    <input class="form-control" type="search" name="search" [(ngModel)]="search" maxlength="150">
+  </label>
+  @if (options.length > 0) {
+    <label>
+      <span>{{ 'filter' | uiText }}</span>
+      <select class="form-select" name="filterType" [(ngModel)]="type" (change)="apply()">
+        @for (option of options; track option.value) {
+          <option [value]="option.value">{{ option.label | uiText }}</option>
+        }
+      </select>
+    </label>
+  }
+  @if (sortOptions.length) {
+    <label>
+      <span>{{ 'sortBy' | uiText }}</span>
+      <select class="form-select" name="sortBy" [ngModel]="sortBy || sortOptions[0].value"
+        (ngModelChange)="sortBy = $event; apply()">
+        @for (option of sortOptions; track option.value) {
+          <option [ngValue]="option.value">{{ option.label | uiText }}</option>
+        }
+      </select>
+    </label>
+  }
+  @if (showSort) {
+    <label>
+      <span>{{ sortLabel | uiText }}</span>
+      <select class="form-select" name="sort" [ngModel]="descending" (ngModelChange)="descending = $event; apply()">
+        <option [ngValue]="false">{{ (sortOptions.length ? 'sortAscending' : 'ascending') | uiText }}</option>
+        <option [ngValue]="true">{{ (sortOptions.length ? 'sortDescending' : 'descending') | uiText }}</option>
+      </select>
+    </label>
+  }
+  @if (allowDeleted) {
+    <label>
+      <span>{{ 'status' | uiText }}</span>
+      <select class="form-select" name="deletedOnly" [(ngModel)]="deletedOnly" (ngModelChange)="apply()">
+        <option [ngValue]="false">{{ 'activeRecords' | uiText }}</option>
+        <option [ngValue]="true">{{ 'showDeleted' | uiText }}</option>
+      </select>
+    </label>
+  }
+  <button class="btn btn-primary" type="submit"><i class="bi bi-search" aria-hidden="true"></i> {{ 'search' | uiText }}</button>
+</form>

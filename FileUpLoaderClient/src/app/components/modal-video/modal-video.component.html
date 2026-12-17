@@ -1,17 +1,16 @@
-<section class="col my-2 mx-2">
-  <button type="button" class="btn btn-outline-secondary" (click)="open(popupmodal)" [title]="'Preview ' + nameOfVideo">
-    <i class="bi bi-film"></i> Preview
-  </button>
-</section>
+<button type="button" class="btn btn-sm btn-outline-secondary" (click)="open(popupmodal)"
+  [title]="('preview' | uiText) + ' ' + nameOfVideo">
+  <i class="bi bi-play-circle" aria-hidden="true"></i> {{ 'preview' | uiText }}
+</button>
 
 <ng-template #popupmodal let-modal>
   <section class="modal-header">
     <h4 id="media-title">{{nameOfVideo}}</h4>
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    <button type="button" class="btn-close" [attr.aria-label]="'close' | uiText" (click)="modal.dismiss()"></button>
   </section>
   <section class="modal-body">
-    <p *ngIf="previewError" role="alert">The preview could not be loaded.</p>
-    <p *ngIf="!previewError && !videoSrcURL" role="status">Loading preview…</p>
+    <p *ngIf="previewError" role="alert">{{ 'previewFailed' | uiText }}</p>
+    <app-loading-indicator *ngIf="!previewError && !videoSrcURL" label="previewLoading"></app-loading-indicator>
     <audio *ngIf="videoSrcURL && videoType.startsWith('audio/')" [src]="videoSrcURL" controls></audio>
     <video *ngIf="videoSrcURL && videoType.startsWith('video/')" [src]="videoSrcURL" controls class="w-100"></video>
   </section>

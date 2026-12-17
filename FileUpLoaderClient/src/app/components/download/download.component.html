@@ -1,4 +1,4 @@
-
-<section class="row">
-    <button type="button" class="btn btn-success" (click)="downloadFile()" [disabled]="downloading"><i class="bi bi-download"> {{nameOfButton}}</i></button>
-</section>
+<button type="button" class="btn btn-sm btn-primary" (click)="downloadFile()" [disabled]="downloading">
+  @if (downloading) { <app-loading-indicator label="downloading"></app-loading-indicator> }
+  @else { <i class="bi bi-download" aria-hidden="true"></i> {{ nameOfButton }} }
+</button>

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { FileService } from 'src/app/services/file.service';
 import { NotificationService } from 'src/app/services/notification.service';
 import { apiError } from 'src/app/services/api-error';
@@ -6,6 +6,7 @@ import { apiError } from 'src/app/services/api-error';
 @Component({
   selector: 'app-download',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './download.component.html',
   styleUrls: ['./download.component.css']
 })
@@ -32,11 +33,12 @@ export class DownloadComponent {
         document.body.append(link);
         link.click();
         link.remove();
+        this.notifications.showInfo('downloadStarted');
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
       error: error => {
         this.downloading = false;
-        this.notifications.showError(apiError(error, 'The file could not be downloaded.'));
+        this.notifications.showError(apiError(error, 'errorFileDownload'));
       }
     });
   }

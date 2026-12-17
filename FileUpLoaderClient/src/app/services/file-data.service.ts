@@ -18,6 +18,10 @@ export class FileDataService {
     return this.http.put<void>(this.url + '/' + encodeURIComponent(file.id), { name, description, isPrivate });
   }
 
+  restoreDataFile(id: string) {
+    return this.http.post<void>(this.url + '/' + encodeURIComponent(id) + '/restore', {});
+  }
+
   deleteDataFile(id: string) {
     return this.http.delete<void>(this.url + '/' + encodeURIComponent(id));
   }
